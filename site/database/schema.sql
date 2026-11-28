@@ -1,0 +1,110 @@
+CREATE TABLE users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(40) NOT NULL DEFAULT 'admin',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE pages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(140) NOT NULL UNIQUE,
+  title VARCHAR(190) NOT NULL,
+  meta_title VARCHAR(190) NOT NULL DEFAULT '',
+  meta_description TEXT NULL,
+  status ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE content_blocks (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  page_id INT UNSIGNED NOT NULL,
+  block_key VARCHAR(120) NOT NULL,
+  type VARCHAR(40) NOT NULL DEFAULT 'json',
+  content_json JSON NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  UNIQUE KEY page_block_unique (page_id, block_key),
+  CONSTRAINT content_blocks_page_fk FOREIGN KEY (page_id) REFERENCES pages(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE media (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  file_path VARCHAR(255) NOT NULL,
+  original_name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(120) NOT NULL,
+  size_bytes INT UNSIGNED NOT NULL,
+  width INT UNSIGNED NULL,
+  height INT UNSIGNED NULL,
+  alt_text VARCHAR(255) NOT NULL DEFAULT '',
+  caption VARCHAR(255) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE projects (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(190) NOT NULL,
+  slug VARCHAR(140) NOT NULL UNIQUE,
+  summary TEXT NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  category VARCHAR(120) NOT NULL DEFAULT '',
+  year SMALLINT UNSIGNED NULL,
+  external_url VARCHAR(255) NULL,
+  cover_media_id INT UNSIGNED NULL,
+  template VARCHAR(40) NOT NULL DEFAULT 'standard',
+  status ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT projects_cover_media_fk FOREIGN KEY (cover_media_id) REFERENCES media(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE project_media (
+  project_id INT UNSIGNED NOT NULL,
+  media_id INT UNSIGNED NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (project_id, media_id),
+  CONSTRAINT project_media_project_fk FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+  CONSTRAINT project_media_media_fk FOREIGN KEY (media_id) REFERENCES media(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE services (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(190) NOT NULL,
+  label VARCHAR(190) NOT NULL DEFAULT '',
+  description TEXT NOT NULL,
+  status ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
+  sort_order INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE settings (
+  setting_key VARCHAR(120) PRIMARY KEY,
+  setting_value_json JSON NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Blog (Migration database/migrations/2026-11-22-posts.sql)
+CREATE TABLE posts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(190) NOT NULL,
+  slug VARCHAR(140) NOT NULL UNIQUE,
+  kind ENUM('artikel', 'link') NOT NULL DEFAULT 'artikel',
+  published_on DATE NOT NULL,
+  preview VARCHAR(600) NOT NULL DEFAULT '',
+  body MEDIUMTEXT NOT NULL,
+  link_url VARCHAR(500) NULL,
+  source VARCHAR(120) NOT NULL DEFAULT '',
+  cover_media_id INT UNSIGNED NULL,
+  status ENUM('draft', 'published') NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY posts_status_date (status, published_on),
+  CONSTRAINT posts_cover_media_fk FOREIGN KEY (cover_media_id) REFERENCES media(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE statistik_tage (
+  tag DATE NOT NULL,
+  pfad VARCHAR(40) NOT NULL,
+  ereignis VARCHAR(10) NOT NULL,
+  anzahl INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (tag, pfad, ereignis)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

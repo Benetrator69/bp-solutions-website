@@ -1,0 +1,85 @@
+/* Eggs (W7): Karte und Etikett, Pong im Monitor, Musik-Bedienfeld, Diskotönung. */
+#disco-tint{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;transition:background 1.1s linear}
+#disco-tint[hidden]{display:none}
+#egg-card{position:fixed;left:0;top:0;z-index:4;max-width:min(300px,calc(100vw - 24px));box-sizing:border-box}
+#egg-card[hidden]{display:none}
+#egg-card[data-variant=card]{padding:14px 16px 16px;color:#1E2440;background:#F4E6CB;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(96,128,178,.5) 27px 28px);background-origin:content-box}
+#egg-card[data-variant=tag]{padding:8px 14px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:30px;font:500 13px/1 var(--sans)}
+#egg-card[data-variant=tag] .egg-x{display:none}
+.egg-x{position:absolute;right:4px;top:2px;border:0;background:transparent;color:inherit;font:400 20px/1 var(--sans);padding:6px 9px;cursor:pointer;border-radius:30px}
+.egg-x:hover{background:rgba(30,36,64,.12)}
+.egg-x:focus-visible,#music-panel button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #12151d}
+#egg-card[data-variant=card] .egg-x:focus-visible{outline-color:#1E2440;box-shadow:0 0 0 5px #F4E6CB}
+.egg-paper{padding-right:14px}
+.egg-paper svg{display:block;margin:0 0 6px;max-width:100%;height:auto}
+.egg-text{margin:0;font:400 14px/28px 'Fraunces',Georgia,serif}
+.egg-caption{margin:0;font:400 11px/28px 'Figtree',system-ui,sans-serif;color:#3a4a78}
+.egg-quote{margin:0;font:400 22px/28px 'Kalam','Bradley Hand','Segoe Script',cursive;padding:0 8px 0 2px}
+.egg-tag{margin:0;display:flex;align-items:center;gap:9px}
+.egg-dot{width:8px;height:8px;border-radius:50%;background:#dbbe8e;box-shadow:0 0 0 3px rgba(219,190,142,.3)}
+#music-panel{position:fixed;top:34px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 8px 0 16px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:30px;font:500 12px/1 var(--sans)}
+#music-panel[hidden]{display:none}
+#music-panel button{padding:8px 13px;font:500 12px/1 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:30px;cursor:pointer}
+#music-panel button:hover{background:#ffffff26}
+#music-panel .music-off{background:var(--gold);color:#29251f;border-color:transparent}
+.music-level{min-width:8.5em;text-align:center;color:#e6d6b8}
+@media(max-width:650px){#music-panel{top:auto;bottom:168px;left:14px;right:14px;transform:none;flex-wrap:wrap;justify-content:space-between;padding:8px 10px}.music-level{min-width:0}}
+.pong{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14 * var(--k));outline:0}
+.pong:focus-visible .pong-canvas{outline:1px dashed rgba(57,255,20,.6);outline-offset:6px}
+.pong-canvas{width:min(86%,calc((100cqh - 120px) * 16 / 9));max-width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#030603;box-shadow:0 0 0 2px var(--dim),0 0 14px rgba(102,255,140,.18)}
+.pong-help{margin:0;color:var(--dim);font-size:max(13px,calc(20 * var(--k)));text-align:center;padding:0 12px}
+@container (max-width:700px){.pong{padding-top:96px;justify-content:flex-start}}
+/* W9: Überschrift und Knopf auf den Egg-Karten (Bulle und Bär, Schal) */
+.egg-head{margin:0 0 2px;font:400 21px/28px 'Kalam','Bradley Hand','Segoe Script',cursive;color:#1E2440}
+.egg-action{margin-top:8px;min-height:40px;padding:9px 18px;border:0;border-radius:30px;background:#1E2440;color:#F4E6CB;font:500 13px/1.2 'Figtree',system-ui,sans-serif;cursor:pointer}
+.egg-action:hover{background:#2c3566}
+.egg-action:focus-visible{outline:3px solid #1E2440;outline-offset:3px;box-shadow:0 0 0 6px #F4E6CB}
+.egg-scarf{min-width:min(250px,calc(100vw - 60px))}
+.egg-demo{margin:0;font:500 11px/28px 'Figtree',system-ui,sans-serif;color:#8A1F2B;text-transform:uppercase;letter-spacing:.06em}
+.egg-facts{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;font:400 14px/28px 'Fraunces',Georgia,serif}
+.egg-facts dt{font:500 11px/28px 'Figtree',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#3a4a78}
+.egg-facts dd{margin:0}
+.egg-probs{list-style:none;margin:0;padding:0;font:500 12px/28px 'Figtree',system-ui,sans-serif}
+.egg-probs li{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:8px}
+.egg-probs b{display:block;height:8px;border-radius:4px;background:rgba(30,36,64,.12);overflow:hidden}
+.egg-probs i{display:block;height:100%;background:#C8102E}
+/* W11: Schal-Karte mit Liste aller kommenden Spiele */
+#egg-card[data-variant=card]{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#egg-card:has(.egg-scarf){max-width:min(440px,calc(100vw - 24px))}
+.egg-scarf{min-width:min(280px,calc(100vw - 60px))}
+.egg-match{margin:0;font:400 22px/28px 'Fraunces',Georgia,serif;color:#1E2440}
+.egg-when{margin:0 0 4px;font:500 12px/18px 'Figtree',system-ui,sans-serif;color:#3a4a78}
+.egg-pick{margin:0;font:500 14px/28px 'Figtree',system-ui,sans-serif}
+.egg-stale{margin:0;font:500 12px/24px 'Figtree',system-ui,sans-serif;color:#8A1F2B}
+.egg-loading{color:#3a4a78}
+.egg-skeleton{display:block;height:10px;margin:8px 0;border-radius:5px;background:rgba(30,36,64,.12)}
+.egg-skeleton.short{width:60%}
+.egg-all{margin:6px 0 2px;font:400 13px/1.4 'Figtree',system-ui,sans-serif}
+.egg-all summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:#1E2440}
+.egg-all summary:focus-visible{outline:3px solid #1E2440;outline-offset:2px;border-radius:4px}
+.egg-table-wrap{max-height:min(46vh,320px);overflow:auto;background:rgba(255,255,255,.45);border-radius:4px}
+.egg-games{width:100%;border-collapse:collapse;font:400 12px/1.35 'Figtree',system-ui,sans-serif;color:#1E2440}
+.egg-games th{position:sticky;top:0;background:#EADBBE;text-align:left;font-weight:500;padding:6px 6px;white-space:nowrap}
+.egg-games td{padding:6px;border-top:1px solid rgba(30,36,64,.12);vertical-align:top}
+.egg-games td.num,.egg-games th:nth-child(n+3){text-align:right;white-space:nowrap}
+.egg-games td:nth-child(2){white-space:nowrap}
+.egg-games tr.lfc td:first-child{font-weight:500;color:#8A1F2B}
+#egg-card:has(.egg-scarf){background-image:none}
+.egg-all summary{list-style:none;gap:8px}
+.egg-all summary::-webkit-details-marker{display:none}
+.egg-all summary::before{content:'▸';display:inline-block;width:1em;transition:transform .15s}
+.egg-all[open] summary::before{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.egg-all summary::before{transition:none}}
+/* Handy: Schal-Karte als Blatt unten (frei von Titel und Uhr oben), Tabelle als gestapelte Zeilen */
+@media(max-width:650px){
+  #egg-card:has(.egg-scarf){transform:none!important;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));max-width:none;max-height:calc(100dvh - 136px - env(safe-area-inset-bottom));z-index:7}
+  .egg-games thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .egg-games tr{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 8px;padding:8px 6px;border-top:1px solid rgba(30,36,64,.12)}
+  .egg-games td{border:0;padding:0}
+  .egg-games td.game{grid-column:1/-1;font-weight:500}
+  .egg-games td.when{grid-column:1/-1;color:#3a4a78}
+  .egg-games td.num{text-align:left}
+  .egg-games td.num::before{content:attr(data-label) ' ';color:#3a4a78}
+  .egg-table-wrap{max-height:none}
+}

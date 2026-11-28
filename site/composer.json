@@ -1,0 +1,16 @@
+{
+  "name": "bp-solutions/website",
+  "description": "PHP-Abhängigkeiten für den Terminal-Chat (Anthropic-SDK)",
+  "type": "project",
+  "license": "proprietary",
+  "config": {
+    "platform": { "php": "8.1.0" },
+    "allow-plugins": { "php-http/discovery": true },
+    "optimize-autoloader": true
+  },
+  "require": {
+    "anthropic-ai/sdk": "^1.4",
+    "guzzlehttp/guzzle": "^8.3",
+    "guzzlehttp/psr7": "^3.2"
+  }
+}

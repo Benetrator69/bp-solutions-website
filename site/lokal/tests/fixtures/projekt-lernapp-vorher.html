@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- kopfbereich --><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F3EF">
+<meta property="og:title" content="Homepage von Benedikt Pirker">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/bilder/zeichen.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/schlicht.css">
+<script src="/assets/js-an.js"></script>
+<script type="module" src="/assets/schlicht.js"></script><!-- /kopfbereich -->
+<title>LernApp · Projekte · Benedikt Pirker</title>
+<meta name="description" content="LernApp: Lernplattform, in der KI-Agenten Inhalte und Tests erstellen und ein Mensch sie vor der Freigabe prüft.">
+</head>
+<body>
+<!-- kopf --><a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf">
+  <div class="rahmen kopf-innen">
+    <a class="wortmarke" href="/start/">Benedikt Pirker</a>
+    <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptmenue"><span class="menue-zeichen" aria-hidden="true"></span>Menü</button>
+    <nav class="menue" id="hauptmenue" aria-label="Hauptnavigation">
+      <ul role="list">
+        <li><a href="/start/">Start</a></li>
+        <li><a href="/projekte/" aria-current="true">Projekte</a></li>
+        <li><a href="/arbeitsweise/">Arbeitsweise</a></li>
+        <li><a href="/lebenslauf/">Lebenslauf</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/kontakt/">Kontakt</a></li>
+        <li class="menue-raum"><a href="/">3D-Arbeitszimmer <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header><!-- /kopf -->
+
+<main id="inhalt" data-projekt="lernapp">
+  <div class="rahmen seitenkopf">
+    <nav class="pfad" aria-label="Pfad"><a href="/projekte/">Projekte</a> <span aria-hidden="true">/</span> <span aria-current="page">LernApp</span></nav>
+    <h1 data-feld="titel">LernApp</h1>
+    <p class="lead" data-feld="satz">Lernplattform, in der KI-Agenten Inhalte und Tests erstellen und ein Mensch sie vor der Freigabe prüft.</p>
+    <dl class="eckdaten">
+      <div><dt>Art</dt><dd>Lernplattform im Browser</dd></div>
+      <div><dt>Status</dt><dd>Eigenbau</dd></div>
+      <div><dt>Seit</dt><dd>2026</dd></div>
+    </dl>
+  </div>
+
+  <section class="abschnitt" aria-label="Beschreibung">
+    <div class="rahmen spalten">
+    <div>
+      <h2>Worum es geht</h2>
+      <p>Die LernApp ist eine Lernplattform, die ich für mein eigenes Studium gebaut habe. KI-Agenten erstellen Lektionen und Tests weitgehend eigenständig aus dem Kursmaterial. Ich lerne damit Kapitel für Kapitel und sehe, wo noch Lücken sind.</p>
+      <h2>Was die App kann</h2>
+      <ul>
+        <li>Ein Fach in fester Kapitelreihenfolge durcharbeiten: Erklärung, Beispiele, Aufgaben und ein Quiz am Ende.</li>
+        <li>Nach jeder Antwort sofort eine Rückmeldung mit Begründung, Musterantwort und Quelle anzeigen.</li>
+        <li>Offene Textantworten mit KI bewerten; unsichere Bewertungen werden als „unsicher“ angezeigt statt als richtig oder falsch.</li>
+        <li>Fortschritt und Fehlerthemen festhalten und am Ende eine Wiederholung anbieten.</li>
+      </ul>
+      <h2>Wie sie entstanden ist</h2>
+      <p>Die Rollen sind getrennt: KI-Agenten erstellen die Inhalte außerhalb der App, weitere Prüfschritte gleichen sie mit den Quellen ab und suchen Lücken und Widersprüche. Ein Fach wird erst sichtbar, wenn jede Einheit belegt und freigegeben ist; veröffentlicht wird eine Einheit nur mit vollständigen Quellen und mindestens 95 % Sicherheit in der Prüfung. Die fachliche Freigabe ist ein eigener, menschlicher Schritt. Anforderungen, Ablauf und Prüfregeln dafür habe ich festgelegt.</p>
+      <h2>Stand</h2>
+      <p>Die LernApp ist ein Eigenbau für mein eigenes Studium. Wer sie ausprobieren möchte, bekommt von mir gern einen kostenlosen Testzugang; eine kurze Nachricht über das Kontaktformular genügt.</p>
+      <ul class="merkmale" role="list" aria-label="Merkmale"><li>KI-Agenten</li><li>Lernen</li></ul>
+    </div>
+    <aside class="demo-kasten" aria-labelledby="demo-titel">
+      <h2 id="demo-titel">Demo</h2>
+      <p>Demo mit Beispiellektionen. Antworten bleiben nur in diesem Browser.</p>
+      <p><a class="knopf knopf-voll" href="/demos/lernapp/">Demo öffnen</a></p>
+    </aside>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="bilder-titel">
+    <div class="rahmen">
+      <h2 id="bilder-titel">Bilder</h2>
+      <p class="leise">Aufnahmen der Demo mit Beispieldaten.</p>
+      <div class="galerie">
+        <figure class="bildschirm bildschirm-breit">
+          <img src="/assets/bilder/projekte/lernapp-breit.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Screenshot der Demo mit Beispieldaten: Lektion „Persistenz sehen: die ACF“ der LernApp mit Lernzielen und einer Auswahlfrage.">
+          <figcaption class="leise">Die Lektion „Persistenz sehen: die ACF“ mit Lernzielen und einer Auswahlfrage.</figcaption>
+        </figure>
+        <figure class="bildschirm">
+          <img src="/assets/bilder/projekte/lernapp-handy.webp" width="600" height="1298" loading="lazy" decoding="async" alt="Screenshot der Demo mit Beispieldaten: Kursübersicht der LernApp in Handybreite.">
+          <figcaption class="leise">Die Kursübersicht in Handybreite: zwei Beispiellektionen aus Statistical Computing.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="rahmen">
+    <p class="linie-oben"><a class="mehr mehr-zurueck" href="/projekte/">Alle Projekte</a></p>
+  </div>
+</main>
+
+<!-- fuss --><footer class="fuss">
+  <div class="rahmen fuss-innen">
+    <p class="fuss-name"><span class="wortmarke-klein">Benedikt Pirker</span> · BP Solutions</p>
+    <p class="fuss-mail">E-Mail: <a href="mailto:office@bp-solutions.at" data-cms-email>office@bp-solutions.at</a></p>
+    <nav aria-label="Rechtliches">
+      <ul class="fuss-links" role="list">
+        <li><a href="/impressum/">Impressum</a></li>
+        <li><a href="/datenschutz/">Datenschutz</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer><!-- /fuss -->
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#171d24"><link rel="icon" href="data:,"><title>{{SITE_TITLE}}</title><meta property="og:title" content="{{SITE_TITLE}}"><meta property="og:type" content="website">
+<link rel="preload" href="/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><noscript><style>#status{display:none}</style></noscript></head>
+<body class="intro-big loading">
+  <nav class="top-access" aria-label="Alternative Ansicht"><a class="simple-link" href="{{SIMPLE_VERSION_URL}}">Schlichte Version <span aria-hidden="true">→</span></a><a class="skip-room" href="#room-canvas">Zum Raum springen</a></nav>
+  <nav id="things" class="sr-only" aria-label="Dinge im Raum"><ul></ul></nav>
+  <div id="music-panel" role="group" aria-label="Musik" hidden><span class="music-title" aria-hidden="true">♪ Musik an</span><button type="button" data-music="down">leiser</button><span class="music-level" aria-live="polite"></span><button type="button" data-music="up">lauter</button><button type="button" data-music="off" class="music-off">Musik aus</button></div>
+  <header><p id="title-by" aria-hidden="true">Benedikt Pirker · KI &amp; Prozessautomatisierung</p><h1 id="title">Arbeitszimmer<span class="sr-only"> von Benedikt Pirker</span></h1><div class="live"><span class="live-dot"></span><span id="mood">Deine Ortszeit</span><time id="time">—</time></div></header>
+  <main id="room" aria-label="Interaktives 3D-Arbeitszimmer"></main>
+  <div id="disco-tint" aria-hidden="true" hidden></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <footer>
+    <p id="instructions"></p>
+    <nav id="spots" aria-label="Plätze im Raum"><div class="spots-row"><button type="button" class="spot-arrow" data-step="-1" aria-label="Voriger Platz">‹</button><p class="spot-name" aria-live="polite"></p><button type="button" class="spot-arrow" data-step="1" aria-label="Nächster Platz">›</button></div><div class="spots-dots"></div></nav>
+    <nav class="views" aria-label="Ansicht wählen"><button data-view="room" class="active" aria-pressed="true">Der Raum</button><button data-view="wall" aria-pressed="false">Rückwand</button><button data-view="desk" aria-pressed="false">Schreibtisch</button><button data-view="reading" aria-pressed="false">Leseecke</button><button data-view="lake" aria-pressed="false">Seeblick</button><button data-view="alps" aria-pressed="false">Alpenblick</button></nav>
+  </footer>
+  <nav class="legal" aria-label="Rechtliches"><a href="{{IMPRESSUM_URL}}">Impressum</a><a href="{{DATENSCHUTZ_URL}}">Datenschutz</a></nav>
+  <div id="egg-card" role="dialog" aria-modal="false" hidden><button type="button" class="egg-x" aria-label="Schließen">×</button><div class="egg-body"></div></div>
+  <p id="egg-live" class="sr-only" role="status"></p>
+  <p id="load-live" class="sr-only" role="status"></p>
+  <p id="view-live" class="sr-only" role="status" aria-live="polite"></p>
+  <div id="thing-label" aria-hidden="true" hidden></div>
+  <div id="soon-note" role="status" hidden><span></span><button type="button" aria-label="Hinweis schließen">×</button></div>
+  <div id="screen-dialog" role="dialog" aria-modal="true" aria-labelledby="screen-title" hidden><div class="screen-frame" hidden></div><div id="monitor-hud"><div><span>AM MONITOR</span><strong id="screen-title">Chat</strong><p class="hud-note" role="status" hidden></p></div><button type="button" aria-label="Zurück zum Raum">← Zurück zum Raum <kbd>ESC</kbd></button></div></div>
+  <div id="status" role="status" aria-live="polite">
+    <img class="preview" src="/vorschau.jpg" alt="" width="1280" height="800" decoding="async">
+    <div class="loading">
+      <div class="bar" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p class="load-text">Der Raum wird geladen …</p>
+      <div class="notice" id="slow-notice" role="group" aria-labelledby="slow-text" hidden><p id="slow-text"></p><div class="notice-actions"><a class="btn" id="slow-simple" href="{{SIMPLE_VERSION_URL}}">Schlichte Version</a><button type="button" class="btn ghost" id="slow-room">Raum trotzdem laden</button></div></div>
+      <div class="notice error" id="load-error" hidden><p><strong id="error-title"></strong> <span id="error-text"></span></p><a class="btn" href="{{SIMPLE_VERSION_URL}}">Zur schlichten Version</a></div>
+    </div>
+  </div>
+  <noscript><div class="noscript"><p>Für das interaktive Zimmer muss JavaScript aktiviert sein.</p><a class="btn" href="{{SIMPLE_VERSION_URL}}">Zur schlichten Version</a></div></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body></html>

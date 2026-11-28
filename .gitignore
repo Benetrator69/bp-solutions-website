@@ -1,0 +1,28 @@
+# Geheimnisse und Konfiguration: nie versionieren
+.env.php
+*.env*
+!.env.example.php
+chat_persona.local.php
+
+# Laufzeitdaten und Abhängigkeiten
+# Inhalte von storage/ und uploads/ (die leeren Ordner bleiben über .gitkeep erhalten)
+**/storage/*
+**/uploads/*
+!**/storage/.gitkeep
+!**/uploads/.gitkeep
+vendor/
+node_modules/
+dist/
+__pycache__/
+*.blend1
+room_web_baked.blend
+web/export.log
+
+# System und Werkzeuge
+.DS_Store
+.superpowers/
+.claude/
+.worktrees/
+
+# App-Demos (Builds eigener, nicht öffentlicher Apps) – nur auf dem Webspace
+web/public/demos/

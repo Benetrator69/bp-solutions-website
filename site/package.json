@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Nur für lokale Werkzeuge und Tests (node --test lokal/tests); nicht ausliefern."
+}

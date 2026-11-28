@@ -1,0 +1,76 @@
+# BP Solutions — Apache-Konfiguration
+# Statische Multi-Page-Seite (.html) + PHP-Mini-CMS unter /admin und /api.
+
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# Sensible Dateien sperren: .env, SQL-Dumps, Backups, Logs
+<FilesMatch "^\.env(\.example)?\.php$|^php\.ini$|\.sql$|\.sql\.gz$|\.bak$|errorlog\.txt$">
+  Require all denied
+</FilesMatch>
+
+# /storage (Login-Versuche etc.) nie öffentlich ausliefern
+RedirectMatch 404 ^/storage(/.*)?$
+
+# /app (PHP-Quelltext der Anwendung) nie von außen ausliefern; wird nur per require geladen
+RedirectMatch 404 ^/app(/.*)?$
+
+# Nur für die lokale Entwicklung (php -S), nie öffentlich ausliefern
+RedirectMatch 404 ^/lokal(/.*)?$
+RedirectMatch 404 ^/(LOKAL|SETUP)\.md$
+
+# Saubere URL für die Startseite (optional): /index.html bleibt erreichbar.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Besucherstatistik am Server (app/statistik.php): „/“ (Raum) und das Lebenslauf-PDF über PHP ausliefern und dabei zählen.
+  # Muss vor „Bestehende Dateien …“ stehen (index.html und lebenslauf.pdf gibt es als Datei).
+  RewriteRule ^$ raum.php [L]
+  RewriteRule ^lebenslauf\.pdf$ lebenslauf-pdf.php [L]
+
+  # Bestehende Dateien und Verzeichnisse direkt ausliefern
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Blog der schlichten Version: /blog/<kurzname>/ → blog/beitrag.php (wie lokal/route.php)
+  RewriteRule ^blog/([a-z0-9-]+)$ /blog/$1/ [R=301,L]
+  RewriteRule ^blog/([a-z0-9-]+)/$ blog/beitrag.php?slug=$1 [L,QSA]
+
+  # ".html" weglassen dürfen: /lebenslauf -> /lebenslauf.html
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^([^.]+)$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Abhängigkeiten und Composer-Dateien nie öffentlich ausliefern
+RedirectMatch 404 ^/vendor(/.*)?$
+RedirectMatch 404 ^/(composer\.(json|lock)|package\.json)$
+
+# ── Schlichte Version ─────────────────────────────────────────
+ErrorDocument 404 /404.php
+
+# VORSCHLAG (nicht aktiv, erst nach der Schlussbesprechung zur Startadresse einschalten):
+# Alte Adressen der bisherigen Seite auf die schlichte Version umleiten.
+# <IfModule mod_alias.c>
+#   RedirectMatch 301 ^/apps(\.html)?$         /projekte/
+#   RedirectMatch 301 ^/leistungen(\.html)?$   /arbeitsweise/
+#   RedirectMatch 301 ^/lebenslauf(\.html)?$   /lebenslauf/
+#   RedirectMatch 301 ^/impressum(\.html)?$    /impressum/
+#   RedirectMatch 301 ^/datenschutz(\.html)?$  /datenschutz/
+#   RedirectMatch 301 ^/coming-soon(\.html)?$  /start/
+#   # index.html (Reise) und start.html (Terminal-Chat) erst entscheiden: Raum oder schlichte Version unter "/"?
+# </IfModule>
+
+# VORSCHLAG (nicht aktiv): Content-Security-Policy für die öffentlichen Seiten der schlichten Version.
+# Alle Skripte und Stile kommen von der eigenen Seite, keine Inline-Skripte (assets/js-an.js statt Inline-Einzeiler).
+# Vor dem Einschalten prüfen: Raum (Three.js, Demos in iframes), /admin (nutzt Inline-Stile/-Skripte, setzt eigene CSP
+# in app/helpers.php) und die App-Demos unter /demos/marie/ usw. brauchen ggf. eigene Regeln in ihren Ordnern.
+# <IfModule mod_headers.c>
+#   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'" "expr=%{REQUEST_URI} =~ m#^/(start|projekte|arbeitsweise|lebenslauf|kontakt|impressum|datenschutz)/#"
+# </IfModule>

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benedikt Pirker — Meine Reise</title>
+<meta name="description" content="Benedikt Pirker: Wirtschaft, Daten und KI. Ich baue Abläufe, die Zeit und Geld fressen, mit KI-Agenten um.">
+<meta property="og:title" content="Benedikt Pirker — Meine Reise">
+<meta property="og:description" content="Werdegang, Projekte und Arbeitsweise. KI sinnvoll einsetzen.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --bg:     #07090F;
+  --fg:     #EDEBE8;
+  --muted:  rgba(237,235,232,.45);
+  --dim:    rgba(237,235,232,.1);
+  --line:   rgba(237,235,232,.07);
+  --accent: #5B6EF5;
+  --green:  #22D3A0;
+  --amber:  #FBBF24;
+  --font:   'Inter', system-ui, sans-serif;
+  --section-depth: 1300px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid rgba(237,235,232,.35); outline-offset: 3px; border-radius: 4px; }
+
+body {
+  font-family: var(--font);
+  color: var(--fg);
+  background: var(--bg);
+  min-height: 760vh; /* 6 rooms of scroll room */
+  overflow-x: hidden;
+}
+
+/* ── 3D STAGE ── */
+#stage { position: fixed; inset: 0; overflow: hidden; perspective: 900px; perspective-origin: 50% 48%; }
+#stage::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 110%, rgba(50,60,180,.14) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(10,12,40,.9) 0%, transparent 60%);
+}
+#floor {
+  position: absolute; bottom: 0; left: -60%; right: -60%; height: 68vh;
+  transform: perspective(500px) rotateX(78deg); transform-origin: bottom center;
+  background-image:
+    linear-gradient(rgba(237,235,232,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(237,235,232,.06) 1px, transparent 1px);
+  background-size: 72px 72px; pointer-events: none; z-index: 1;
+}
+#floor::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(to top, transparent 0%, var(--bg) 82%),
+    linear-gradient(to right, var(--bg) 0%, transparent 12%, transparent 88%, var(--bg) 100%);
+}
+#ceiling {
+  position: absolute; top: 0; left: -60%; right: -60%; height: 46vh;
+  transform: perspective(500px) rotateX(-78deg); transform-origin: top center;
+  background-image:
+    linear-gradient(rgba(237,235,232,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(237,235,232,.03) 1px, transparent 1px);
+  background-size: 72px 72px; pointer-events: none; z-index: 1;
+}
+#ceiling::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 0%, var(--bg) 82%); }
+#world { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; z-index: 2; }
+
+/* ── PANEL BASE ── */
+.panel { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+.panel-eyebrow {
+  font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 16px;
+}
+.panel-eyebrow .ch { color: var(--fg); opacity: .85; }
+.panel-h {
+  font-size: clamp(26px, 4vw, 42px); font-weight: 600;
+  letter-spacing: -.03em; line-height: 1.1; margin-bottom: 14px;
+}
+.panel-lede { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 46ch; }
+
+/* ══ S0 · HI ══ */
+#s0 { transform: translate(-50%,-50%) translateZ(0); width: min(640px,92vw); text-align: center; }
+.intro-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 500; color: var(--muted);
+  border: 1px solid var(--dim); border-radius: 100px; padding: 5px 14px;
+  margin-bottom: 30px; letter-spacing: .06em; text-transform: uppercase;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2.4s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.logo-mark {
+  width: 72px; height: 72px; border-radius: 18px; border: 1px solid var(--dim);
+  background: rgba(237,235,232,.04); display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 26px; font-size: 24px; font-weight: 600; letter-spacing: -.05em; backdrop-filter: blur(10px);
+}
+.intro-hi { font-size: clamp(40px,7vw,76px); font-weight: 600; letter-spacing: -.04em; line-height: 1.0; margin-bottom: 20px; }
+.intro-hi .wave { display: inline-block; animation: wave 2.6s ease infinite; transform-origin: 70% 70%; }
+@keyframes wave { 0%,60%,100%{transform:rotate(0)} 10%{transform:rotate(14deg)} 20%{transform:rotate(-8deg)} 30%{transform:rotate(14deg)} 40%{transform:rotate(-4deg)} 50%{transform:rotate(10deg)} }
+.intro-sub { font-size: clamp(15px,2vw,19px); color: var(--muted); font-weight: 300; line-height: 1.6; max-width: 40ch; margin: 0 auto 38px; }
+.intro-sub b { color: var(--fg); font-weight: 400; }
+.intro-ctas { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.cta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 11px 22px; border-radius: 8px; border: 1px solid var(--dim); color: var(--muted); cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.cta:hover { border-color: rgba(237,235,232,.28); color: var(--fg); }
+.cta.p { background: var(--fg); color: var(--bg); border-color: transparent; }
+.cta.p:hover { opacity: .85; }
+.scroll-hint { position: absolute; bottom: -86px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.scroll-line { width: 1px; height: 44px; background: linear-gradient(to bottom, var(--dim), transparent); animation: blink 2.2s ease infinite; }
+@keyframes blink { 0%,100%{opacity:.25} 55%{opacity:1} }
+
+/* ══ S1 · WERDEGANG ══ */
+#s1 { transform: translate(-50%,-50%) translateZ(calc(-1 * var(--section-depth))); width: min(880px,94vw); }
+.timeline { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; margin-top: 36px; position: relative; }
+.timeline::before { content: ''; position: absolute; top: 5px; left: 6%; right: 6%; height: 1px; background: linear-gradient(to right, transparent, var(--dim) 12%, var(--dim) 88%, transparent); }
+.tl-step { position: relative; padding: 0 14px; }
+.tl-node { width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 1px solid rgba(237,235,232,.3); margin: 0 0 18px; position: relative; z-index: 1; }
+.tl-step:last-child .tl-node { border-color: var(--green); box-shadow: 0 0 10px rgba(34,211,160,.5); }
+.tl-phase { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.tl-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 7px; }
+.tl-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+/* ══ S2 · VERGANGENE PROJEKTE ══ */
+#s2 { transform: translate(-50%,-50%) translateZ(calc(-2 * var(--section-depth))); width: min(860px,94vw); }
+.past-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 30px; }
+.past-tile { padding: 22px 20px; border-radius: 14px; border: 1px solid var(--line); background: rgba(237,235,232,.02); display: flex; flex-direction: column; gap: 10px; transition: border-color .3s; }
+.past-tile:hover { border-color: rgba(237,235,232,.16); }
+.past-ico { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); margin-bottom: 4px; }
+.past-year { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.past-name { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+.past-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+/* ══ S3 · AKTIVE PROJEKTE ══ */
+#s3 { transform: translate(-50%,-50%) translateZ(calc(-3 * var(--section-depth))); width: min(900px,94vw); }
+.proj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.proj-tile { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(237,235,232,.025); transition: border-color .3s, box-shadow .3s; display: flex; flex-direction: column; }
+.proj-tile:hover { border-color: rgba(237,235,232,.18); box-shadow: 0 0 40px rgba(91,110,245,.08); }
+.proj-tile.feat { grid-row: span 2; }
+.tile-thumb { display: flex; align-items: center; justify-content: center; height: 92px; position: relative; flex-shrink: 0; }
+.proj-tile.feat .tile-thumb { height: 200px; }
+.th-marie { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 45%, #533483 100%); }
+.th-fitwake { background: linear-gradient(135deg, #052e16 0%, #059669 60%, #34d399 100%); }
+.th-stunden { background: linear-gradient(135deg, #3b1d0a 0%, #b45309 60%, #f59e0b 100%); }
+.th-lern { background: linear-gradient(135deg, #0c1a3d 0%, #1d4ed8 60%, #60a5fa 100%); }
+.tile-icon { width: 50px; height: 50px; border-radius: 13px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; color: #fff; }
+.tile-badge { position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 3px 8px; border-radius: 100px; backdrop-filter: blur(8px); }
+.tb-beta { background: rgba(251,191,36,.2); color: #fcd34d; border: 1px solid rgba(252,211,77,.3); }
+.tb-live { background: rgba(34,211,160,.2); color: #22d3a0; border: 1px solid rgba(34,211,160,.3); }
+.tile-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.tile-name { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+.tile-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; flex: 1; }
+.tile-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tile-tag { font-size: 10px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); padding: 2px 7px; border-radius: 4px; }
+.tile-link { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--fg); border-bottom: 1px solid var(--dim); padding-bottom: 1px; transition: border-color .15s; }
+.tile-link:hover { border-color: var(--fg); }
+.tile-note { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.tb-own { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+
+/* ══ S4 · ANGEBOTE & LEISTUNGEN ══ */
+#s4 { transform: translate(-50%,-50%) translateZ(calc(-4 * var(--section-depth))); width: min(860px,94vw); }
+.leist-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 28px; }
+.leist-tile { padding: 22px 20px; border-radius: 14px; border: 1px solid var(--line); background: rgba(237,235,232,.025); }
+.leist-num { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+.leist-h { font-size: 15px; font-weight: 600; letter-spacing: -.015em; margin-bottom: 9px; }
+.leist-desc { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.leist-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+
+/* ══ S5 · KONTAKT ══ */
+#s5 { transform: translate(-50%,-50%) translateZ(calc(-5 * var(--section-depth))); width: min(600px,92vw); text-align: center; }
+.kontakt-mail { display: inline-block; margin: 22px 0 8px; font-size: clamp(20px,3.5vw,34px); font-weight: 600; letter-spacing: -.03em; border-bottom: 1px solid var(--dim); padding-bottom: 3px; transition: border-color .2s; }
+.kontakt-mail:hover { border-color: rgba(237,235,232,.5); }
+.kontakt-facts { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin: 24px 0 34px; }
+.kf { font-size: 12px; color: var(--muted); }
+.kf strong { display: block; color: var(--fg); font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+.foot-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.foot-links a { font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 1px; transition: color .15s; }
+.foot-links a:hover { color: var(--fg); }
+.foot-copy { font-size: 11px; color: var(--line); }
+
+/* ══ CHROME ══ */
+#nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; background: linear-gradient(to bottom, rgba(7,9,15,.72) 0%, transparent 100%); pointer-events: none; }
+#nav > * { pointer-events: auto; }
+.nav-brand { font-weight: 600; letter-spacing: -.025em; font-size: 14px; }
+.nav-right { display: flex; align-items: center; gap: 20px; }
+.nav-link { font-size: 12.5px; color: var(--muted); cursor: pointer; transition: color .2s; }
+.nav-link:hover { color: var(--fg); }
+.nav-cta-btn { display: inline-flex; align-items: center; padding: 7px 16px; border-radius: 7px; border: 1px solid var(--dim); color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; transition: border-color .2s, color .2s; }
+.nav-cta-btn:hover { border-color: rgba(237,235,232,.28); color: var(--fg); }
+#section-label { position: fixed; left: 28px; bottom: 32px; z-index: 100; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); transition: opacity .4s; }
+#progress { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; z-index: 100; }
+.pdot { width: 5px; height: 5px; border-radius: 50%; background: var(--dim); cursor: pointer; transition: background .3s, transform .3s; }
+.pdot.on { background: var(--fg); transform: scale(1.6); }
+
+/* ══ MOBILE FALLBACK ══ */
+@media (max-width: 580px) {
+  body { min-height: auto; }
+  #stage { position: relative; perspective: none; height: auto; overflow: visible; }
+  #world { position: relative !important; transform: none !important; height: auto; }
+  #floor, #ceiling, #stage::before { display: none; }
+  #progress, #section-label { display: none; }
+  .panel { position: relative !important; left: auto; top: auto; transform: none !important; opacity: 1 !important; visibility: visible !important; width: 100%; max-width: 100%; padding: 56px 22px; border-bottom: 1px solid var(--line); display: block; }
+  #s0, #s5 { text-align: left; }
+  .intro-ctas, .kontakt-facts, .foot-links { justify-content: flex-start; }
+  .scroll-hint { display: none; }
+  .timeline { grid-template-columns: 1fr; gap: 22px; }
+  .timeline::before { display: none; }
+  .past-grid, .leist-grid { grid-template-columns: 1fr; }
+  .proj-grid { grid-template-columns: 1fr; }
+  .proj-tile.feat { grid-row: auto; }
+}
+</style>
+</head>
+<body>
+
+<nav id="nav" aria-label="Navigation">
+  <span class="nav-brand">Benedikt Pirker</span>
+  <div class="nav-right">
+    <a class="nav-link" href="lebenslauf.html">Lebenslauf</a>
+    <a class="nav-link" href="apps.html">Apps</a>
+    <a class="nav-link" href="leistungen.html">Arbeitsweise</a>
+    <a class="nav-cta-btn" id="navCta" href="#">Kontakt</a>
+  </div>
+</nav>
+
+<div id="section-label" aria-live="polite">Start</div>
+
+<div id="progress" role="navigation" aria-label="Kapitel">
+  <div class="pdot on" data-i="0" title="Start" tabindex="0"></div>
+  <div class="pdot" data-i="1" title="Über mich" tabindex="0"></div>
+  <div class="pdot" data-i="2" title="Vergangene Projekte" tabindex="0"></div>
+  <div class="pdot" data-i="3" title="Aktive Projekte" tabindex="0"></div>
+  <div class="pdot" data-i="4" title="Arbeitsweise" tabindex="0"></div>
+  <div class="pdot" data-i="5" title="Kontakt" tabindex="0"></div>
+</div>
+
+<div id="stage">
+  <div id="floor" aria-hidden="true"></div>
+  <div id="ceiling" aria-hidden="true"></div>
+
+  <div id="world">
+
+    <!-- ── S0 · HI ── -->
+    <section class="panel" id="s0" aria-label="Start">
+      <div class="intro-badge"><span class="badge-dot"></span>KI &amp; Prozessautomatisierung</div>
+      <div class="logo-mark">BP</div>
+      <h1 class="intro-hi">Hi, ich bin Benedikt <span class="wave">👋</span></h1>
+      <p class="intro-sub">Ich möchte KI sinnvoll einsetzen. Ich verbinde Wirtschaft und Daten und baue Abläufe, die Zeit und Geld fressen, <b>mit KI-Agenten um.</b> Das hier ist meine Reise.</p>
+      <div class="intro-ctas">
+        <a class="cta p" id="cta-start" href="#">Die Reise beginnen ↓</a>
+        <a class="cta" id="cta-projekte" href="#">Direkt zu den Projekten</a>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span>Scrollen</span><div class="scroll-line"></div></div>
+    </section>
+
+    <!-- ── S1 · ÜBER MICH ── -->
+    <section class="panel" id="s1" aria-label="Über mich">
+      <p class="panel-eyebrow"><span class="ch">01</span> · Über mich</p>
+      <h2 class="panel-h">Kurz zu mir.</h2>
+      <p class="panel-lede">Bei Mercedes-Benz habe ich manuelle Kontroll- und Reportingabläufe halbautomatisch gemacht. So arbeite ich: Ich suche die Stelle, an der ein Ablauf Zeit und Geld frisst, und baue eine Lösung dafür. Mein Weg dorthin:</p>
+      <div class="timeline">
+        <div class="tl-step">
+          <div class="tl-node"></div>
+          <div class="tl-phase">bis 2018</div>
+          <div class="tl-title">Humanistische Matura</div>
+          <div class="tl-desc">Privatgymnasium der Herz-Jesu-Missionare. Sprachen und Denken in Zusammenhängen.</div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-node"></div>
+          <div class="tl-phase">2019 – 2023</div>
+          <div class="tl-title">BWL an der WU Wien</div>
+          <div class="tl-desc">Spezialisierung Marketing-Management. Hier hatte ich meine ersten Berührungspunkte mit KI.</div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-node"></div>
+          <div class="tl-phase">seit 2024</div>
+          <div class="tl-title">Mercedes-Benz Österreich</div>
+          <div class="tl-desc">Demo &amp; Stock Specialist. Reporting, Datenaufbereitung und Automatisierung manueller Kontrollabläufe.</div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-node"></div>
+          <div class="tl-phase">seit 2026</div>
+          <div class="tl-title">Master Data Science</div>
+          <div class="tl-desc">Wirtschaftswissenschaften in Salzburg, neben dem Vollzeitjob. Daneben baue ich Apps und KI-Agenten.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── S2 · VERGANGENE PROJEKTE ── -->
+    <section class="panel" id="s2" aria-label="Vergangene Projekte">
+      <p class="panel-eyebrow"><span class="ch">02</span> · Vergangene Projekte</p>
+      <h2 class="panel-h">Woran ich davor gearbeitet habe.</h2>
+      <p class="panel-lede">Projekte aus Studium und Praxis: Marketing, Datenanalyse und Forschung. Hier habe ich gelernt, ein Problem zu verstehen, bevor ich es löse.</p>
+      <div class="past-grid">
+        <article class="past-tile">
+          <div class="past-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg></div>
+          <div class="past-year">WU · Marketing Analytics</div>
+          <div class="past-name">Data-Analytics-Projekte</div>
+          <div class="past-desc">Angewandte Marktforschung und Datenanalyse mit Industriepartnern (u.a. Henkel, P&amp;C, mumok) im Marketing-Schwerpunkt an der WU Wien.</div>
+        </article>
+        <article class="past-tile">
+          <div class="past-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+          <div class="past-year">Raiffeisen Bank Int.</div>
+          <div class="past-name">Marketing-Projekt RBI</div>
+          <div class="past-desc">Praxisprojekt mit der Raiffeisen Bank International, abgeschlossen mit Zertifikat.</div>
+        </article>
+        <article class="past-tile">
+          <div class="past-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg></div>
+          <div class="past-year">Bachelorarbeit</div>
+          <div class="past-name">Personal Branding im Profifußball</div>
+          <div class="past-desc">Markenentwicklung und Erfolgsfaktoren bei Einzelsportlern. Schnittstelle von Marketing, Marke und Daten.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── S3 · AKTIVE PROJEKTE ── -->
+    <section class="panel" id="s3" aria-label="Aktive Projekte">
+      <p class="panel-eyebrow"><span class="ch">03</span> · Aktive Projekte</p>
+      <h2 class="panel-h">Woran ich gerade arbeite.</h2>
+      <p class="panel-lede">Eigene Projekte, die ich selbst nutze. Umgesetzt mit KI-Agenten, geprüft von mir.</p>
+      <div class="proj-grid">
+        <article class="proj-tile">
+          <div class="tile-thumb th-marie">
+            <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <span class="tile-badge tb-beta">Erhältlich</span>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">Marie</div>
+            <p class="tile-desc">Buchhaltung für die österreichische Einnahmen-Ausgaben-Rechnung. Mit kontrollierter Übergabe an die Steuerberatung: Prüfsumme und manuelle Freigabe.</p>
+            <div style="display:flex;gap:14px">
+              <a href="https://www.bp-solutions.at/marie/" target="_blank" rel="noopener" class="tile-link">Marie ansehen →</a>
+              <a href="https://www.bp-solutions.at/marie/webapp/" target="_blank" rel="noopener" class="tile-link">Webapp</a>
+            </div>
+          </div>
+        </article>
+        <article class="proj-tile">
+          <div class="tile-thumb th-fitwake">
+            <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+            <span class="tile-badge tb-live">Live</span>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">FitWake</div>
+            <p class="tile-desc">Trainings-App, die Training, Routinen und Tagesstart verbindet.</p>
+            <a href="https://www.bp-solutions.at/fitwake/" target="_blank" rel="noopener" class="tile-link">Ansehen →</a>
+          </div>
+        </article>
+        <article class="proj-tile">
+          <div class="tile-thumb th-stunden">
+            <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+            <span class="tile-badge tb-own">Im Einsatz</span>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">Stundenaufzeichnung</div>
+            <p class="tile-desc">App zur Zeiterfassung, die ich selbst im Alltag nutze.</p>
+            <span class="tile-note">Demo im persönlichen Gespräch</span>
+          </div>
+        </article>
+        <article class="proj-tile">
+          <div class="tile-thumb th-lern">
+            <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <span class="tile-badge tb-own">Eigenbau</span>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">LernApp</div>
+            <p class="tile-desc">Lernplattform, in der KI-Agenten Inhalte und Tests weitgehend eigenständig erstellen.</p>
+            <span class="tile-note">Demo im persönlichen Gespräch</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── S4 · ARBEITSWEISE ── -->
+    <section class="panel" id="s4" aria-label="Arbeitsweise">
+      <p class="panel-eyebrow"><span class="ch">04</span> · Arbeitsweise</p>
+      <h2 class="panel-h">Wie ich arbeite.</h2>
+      <div class="leist-grid">
+        <div class="leist-tile">
+          <div class="leist-num">01</div>
+          <div class="leist-h">Erst verstehen, dann bauen</div>
+          <p class="leist-desc">Ich gehe von den Abläufen aus, die täglich Zeit kosten. Bevor ich baue, kläre ich Anforderungen, Scope und Ablauflogik.</p>
+        </div>
+        <div class="leist-tile">
+          <div class="leist-num">02</div>
+          <div class="leist-h">Kontrolle von Anfang an</div>
+          <p class="leist-desc">Ein System erledigt die Vorarbeit, ein Mensch prüft das Ergebnis. Prüfsummen und manuelle Freigaben plane ich gleich mit ein.</p>
+        </div>
+        <div class="leist-tile">
+          <div class="leist-num">03</div>
+          <div class="leist-h">Umsetzung mit KI-Agenten</div>
+          <p class="leist-desc">Ich schreibe Anforderungen und Prüfregeln, KI-Agenten wie Claude, ChatGPT und Gemini setzen um. Ich prüfe die Ergebnisse und finde ihre Fehler.</p>
+        </div>
+      </div>
+      <div class="leist-ctas">
+        <a class="cta p" href="lebenslauf.html">Lebenslauf ansehen →</a>
+        <a class="cta" href="apps.html">Apps &amp; Projekte</a>
+        <a class="cta" id="cta-kontakt2" href="#">Kontakt aufnehmen</a>
+      </div>
+    </section>
+
+    <!-- ── S5 · KONTAKT ── -->
+    <section class="panel" id="s5" aria-label="Kontakt">
+      <p class="panel-eyebrow"><span class="ch">05</span> · Kontakt</p>
+      <h2 class="panel-h">Schreiben Sie mir.</h2>
+      <p class="panel-lede" style="margin:0 auto">Eine kurze Nachricht reicht. Ich antworte persönlich.</p>
+      <a class="kontakt-mail" href="mailto:office@bp-solutions.at">office@bp-solutions.at</a>
+      <div class="kontakt-facts">
+        <div class="kf"><strong>Schwerpunkt</strong>KI &amp; Automatisierung</div>
+        <div class="kf"><strong>Standort</strong>Österreich</div>
+        <div class="kf"><strong>Antwort</strong>Wenige Werktage</div>
+      </div>
+      <div class="foot-links">
+        <a href="lebenslauf.html">Lebenslauf</a>
+        <a href="apps.html">Apps &amp; Projekte</a>
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
+      <p class="foot-copy">© <span id="yr"></span> BP Solutions · Benedikt Pirker</p>
+    </section>
+
+  </div>
+</div>
+
+<script src="site-data.js"></script>
+<script src="cms.js?v=20261019"></script>
+<script>
+(function () {
+  'use strict';
+
+  const SECTION_DEPTH = 1300;
+  const SECTIONS = [
+    { id: 's0', label: 'Start'                  },
+    { id: 's1', label: 'Über mich'              },
+    { id: 's2', label: 'Vergangene Projekte'    },
+    { id: 's3', label: 'Aktive Projekte'        },
+    { id: 's4', label: 'Arbeitsweise'           },
+    { id: 's5', label: 'Kontakt'                },
+  ];
+  const TOTAL_Z = SECTION_DEPTH * (SECTIONS.length - 1);
+  const EASE = 0.08;
+
+  const world  = document.getElementById('world');
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  const dots   = document.querySelectorAll('.pdot');
+  const lblEl  = document.getElementById('section-label');
+  const isMobile = () => window.innerWidth <= 580;
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ── DEPTH FADE: a room is only visible near its own Z; it fades out before the next fades in ── */
+  const FADE_FULL = 0.26, FADE_OUT = 0.50;
+  function opacityForDistance(n) {
+    const x = Math.abs(n);
+    if (x <= FADE_FULL) return 1;
+    if (x >= FADE_OUT)  return 0;
+    const t = (x - FADE_FULL) / (FADE_OUT - FADE_FULL);
+    return 1 - (t * t * (3 - 2 * t));
+  }
+  function updateDepthFade(z) {
+    panels.forEach((p, i) => {
+      const a = opacityForDistance((z - i * SECTION_DEPTH) / SECTION_DEPTH);
+      p.style.opacity = a;
+      p.style.visibility    = a <= 0.001 ? 'hidden' : 'visible';
+      p.style.pointerEvents = a < 0.5    ? 'none'   : 'auto';
+    });
+  }
+
+  let currentZ = 0, targetZ = 0, activeSec = 0, rafId = null;
+
+  function getProgress() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    return max > 0 ? Math.min(1, window.scrollY / max) : 0;
+  }
+  function setActiveSec(idx) {
+    if (idx === activeSec) return;
+    activeSec = idx;
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    if (lblEl) lblEl.textContent = SECTIONS[idx]?.label ?? '';
+  }
+  function tick() {
+    if (isMobile()) { rafId = null; return; }
+    const diff = targetZ - currentZ;
+    currentZ = Math.abs(diff) > 0.3 ? currentZ + diff * EASE : targetZ;
+    world.style.transform = `translateZ(${currentZ}px)`;
+    updateDepthFade(currentZ);
+    setActiveSec(Math.max(0, Math.min(SECTIONS.length - 1, Math.round(currentZ / SECTION_DEPTH))));
+    rafId = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('scroll', () => {
+    targetZ = getProgress() * TOTAL_Z;
+    if (!rafId && !isMobile()) rafId = requestAnimationFrame(tick);
+  }, { passive: true });
+
+  // Seite schmal geladen (Mobil) und danach breiter: 3D-Ansicht nachstarten,
+  // sonst bleibt die Tiefen-Ausblendung aus und alle Räume überlappen.
+  window.addEventListener('resize', () => {
+    if (isMobile()) return;
+    targetZ = getProgress() * TOTAL_Z;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: true });
+
+  function scrollToSection(idx) {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: (idx * SECTION_DEPTH / TOTAL_Z) * max, behavior: 'smooth' });
+  }
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => scrollToSection(+dot.dataset.i));
+    dot.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToSection(+dot.dataset.i); } });
+  });
+
+  const links = { 'navCta': 5, 'cta-start': 1, 'cta-projekte': 3, 'cta-kontakt2': 5 };
+  Object.entries(links).forEach(([id, sec]) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', e => { e.preventDefault(); scrollToSection(sec); });
+  });
+
+  if (!isMobile()) {
+    world.style.transform = 'translateZ(0px)';
+    updateDepthFade(0);
+    rafId = requestAnimationFrame(tick);
+  }
+  setActiveSec(0);
+})();
+</script>
+</body>
+</html>

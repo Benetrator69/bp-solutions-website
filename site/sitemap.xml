@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Schlichte Version. Blog-Artikel (/blog/<kurzname>/) entstehen im CMS und stehen hier nicht; bei Bedarf nachtragen
+     oder später eine erzeugte Sitemap verwenden. Adresse der Startseite je nach Schlussbesprechung anpassen. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.bp-solutions.at/start/</loc></url>
+  <url><loc>https://www.bp-solutions.at/projekte/</loc></url>
+  <url><loc>https://www.bp-solutions.at/projekte/marie/</loc></url>
+  <url><loc>https://www.bp-solutions.at/projekte/fitwake/</loc></url>
+  <url><loc>https://www.bp-solutions.at/projekte/stundenaufzeichnung/</loc></url>
+  <url><loc>https://www.bp-solutions.at/projekte/lernapp/</loc></url>
+  <url><loc>https://www.bp-solutions.at/arbeitsweise/</loc></url>
+  <url><loc>https://www.bp-solutions.at/lebenslauf/</loc></url>
+  <url><loc>https://www.bp-solutions.at/blog/</loc></url>
+  <url><loc>https://www.bp-solutions.at/kontakt/</loc></url>
+  <url><loc>https://www.bp-solutions.at/impressum/</loc></url>
+  <url><loc>https://www.bp-solutions.at/datenschutz/</loc></url>
+</urlset>

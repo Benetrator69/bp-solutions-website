@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- kopfbereich --><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F3EF">
+<meta property="og:title" content="Homepage von Benedikt Pirker">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/bilder/zeichen.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/schlicht.css">
+<script src="/assets/js-an.js"></script>
+<script type="module" src="/assets/schlicht.js"></script><!-- /kopfbereich -->
+<title>Kontakt · Benedikt Pirker</title>
+<meta name="description" content="Kontakt zu Benedikt Pirker: Nachricht über das Formular oder per E-Mail an office@bp-solutions.at.">
+<script type="module" src="/assets/kontakt.js"></script>
+</head>
+<body>
+<!-- kopf --><a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf">
+  <div class="rahmen kopf-innen">
+    <a class="wortmarke" href="/start/">Benedikt Pirker</a>
+    <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptmenue"><span class="menue-zeichen" aria-hidden="true"></span>Menü</button>
+    <nav class="menue" id="hauptmenue" aria-label="Hauptnavigation">
+      <ul role="list">
+        <li><a href="/start/">Start</a></li>
+        <li><a href="/projekte/">Projekte</a></li>
+        <li><a href="/arbeitsweise/">Arbeitsweise</a></li>
+        <li><a href="/lebenslauf/">Lebenslauf</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/kontakt/" aria-current="page">Kontakt</a></li>
+        <li class="menue-raum"><a href="/">3D-Arbeitszimmer <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header><!-- /kopf -->
+
+<main id="inhalt">
+  <div class="rahmen seitenkopf">
+    <h1 data-cms="kontakt-titel">Schreiben Sie mir.</h1>
+    <p class="lead" data-cms="kontakt-text">Eine kurze Nachricht reicht. Ich antworte persönlich.</p>
+  </div>
+
+  <section class="abschnitt abschnitt-erst" aria-labelledby="formular-titel">
+    <div class="rahmen spalten">
+      <div>
+        <h2 id="formular-titel" class="nur-bildleser">Nachricht schreiben</h2>
+        <noscript><p class="notiz">Das Formular braucht JavaScript. Bitte schreiben Sie direkt an <a href="mailto:office@bp-solutions.at">office@bp-solutions.at</a>.</p></noscript>
+        <form class="kontakt-formular" data-kontakt-formular novalidate>
+          <div class="feld">
+            <label for="kontakt-name">Name</label>
+            <input id="kontakt-name" name="name" type="text" maxlength="100" autocomplete="name" required aria-describedby="kontakt-name-fehler">
+            <p class="fehler" id="kontakt-name-fehler" hidden></p>
+          </div>
+          <div class="feld">
+            <label for="kontakt-email">E-Mail</label>
+            <input id="kontakt-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="kontakt-email-fehler">
+            <p class="fehler" id="kontakt-email-fehler" hidden></p>
+          </div>
+          <div class="feld">
+            <label for="kontakt-message">Nachricht</label>
+            <textarea id="kontakt-message" name="message" rows="7" maxlength="2000" required aria-describedby="kontakt-message-fehler kontakt-zaehler"></textarea>
+            <p class="hinweis" id="kontakt-zaehler" data-kontakt-zaehler aria-live="off">2000 Zeichen übrig</p>
+            <p class="fehler" id="kontakt-message-fehler" hidden></p>
+          </div>
+          <div class="honigtopf" aria-hidden="true">
+            <label for="kontakt-website">Website (bitte leer lassen)</label>
+            <input id="kontakt-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <p class="hinweis-klein">Die Angaben werden nur zur Beantwortung der Nachricht verwendet. <a href="/datenschutz/">Datenschutz</a></p>
+          <div class="knopfreihe">
+            <button class="knopf knopf-voll" type="submit">Nachricht senden</button>
+          </div>
+          <p class="kontakt-status" data-kontakt-status role="status"></p>
+          <p class="kontakt-status" data-kontakt-alarm role="alert"></p>
+        </form>
+        <div class="kontakt-fertig" data-kontakt-fertig tabindex="-1" hidden>
+          <h2>Danke. Die Nachricht ist unterwegs.</h2>
+          <p>Ich antworte persönlich, in der Regel innerhalb weniger Werktage.</p>
+          <p><button class="knopf knopf-rand" type="button" data-kontakt-neu>Weitere Nachricht schreiben</button></p>
+        </div>
+      </div>
+      <aside class="demo-kasten" aria-labelledby="direkt-titel">
+        <h2 id="direkt-titel">Direkt</h2>
+        <p>E-Mail: <a href="mailto:office@bp-solutions.at" data-cms-email>office@bp-solutions.at</a></p>
+        <dl class="kontakt-fakten">
+          <div><dt>Schwerpunkt</dt><dd>KI &amp; Automatisierung</dd></div>
+          <div><dt>Standort</dt><dd>Österreich</dd></div>
+          <div><dt>Antwort</dt><dd>Wenige Werktage</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- fuss --><footer class="fuss">
+  <div class="rahmen fuss-innen">
+    <p class="fuss-name"><span class="wortmarke-klein">Benedikt Pirker</span> · BP Solutions</p>
+    <p class="fuss-mail">E-Mail: <a href="mailto:office@bp-solutions.at" data-cms-email>office@bp-solutions.at</a></p>
+    <nav aria-label="Rechtliches">
+      <ul class="fuss-links" role="list">
+        <li><a href="/impressum/">Impressum</a></li>
+        <li><a href="/datenschutz/">Datenschutz</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer><!-- /fuss -->
+</body>
+</html>

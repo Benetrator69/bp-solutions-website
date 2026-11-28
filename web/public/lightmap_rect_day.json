@@ -1,0 +1,57 @@
+{
+ "size": 2048,
+ "samples": 256,
+ "objects": 656,
+ "atlas": {
+  "visible_m2": 232.7,
+  "hidden_m2": 105.7,
+  "boosted_objects": 390,
+  "objects_below_16_texels": 11,
+  "median_texels": 237.6,
+  "visible_atlas_percent": 37.6,
+  "shell_texels_per_m2": 6112,
+  "other_texels_per_m2": 7287,
+  "shell_boost": 1.0
+ },
+ "devices": [
+  "Apple M5",
+  "Apple M5 (GPU - 10 cores)"
+ ],
+ "exposure": 0.7,
+ "sun_dir": [
+  0.75,
+  -0.3,
+  -0.6
+ ],
+ "sun_color": [
+  1.0,
+  0.6,
+  0.28
+ ],
+ "movable": [
+  "books_a",
+  "bw_ivy",
+  "bw_bloom",
+  "bw_glass_jar",
+  "plant_",
+  "window_glass"
+ ],
+ "seconds": {
+  "uv_shared": 28.4,
+  "bake": 88.6,
+  "denoise": 1.2
+ },
+ "mood": "day",
+ "image": "lightmap_rect_day.webp",
+ "quality": 85,
+ "encoding": "knee",
+ "knee": 1.33694,
+ "scale": 1.0,
+ "p99_5": 6.22,
+ "clipped_percent": 0.0,
+ "ambient": [
+  0.1829,
+  0.1074,
+  0.0509
+ ]
+}

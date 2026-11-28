@@ -1,0 +1,18 @@
+# Geheime Konfiguration: niemals committen (lokal: Testwerte, siehe LOKAL.md)
+.env.php
+app/chat_persona.local.php
+
+# Laufzeitdaten: Ordner behalten, Inhalte nie versionieren
+/storage/*
+!/storage/.gitkeep
+/uploads/*
+!/uploads/.gitkeep
+errorlog.txt
+
+# Abhängigkeiten (composer install)
+/vendor/
+
+# System / Tooling
+.DS_Store
+node_modules/
+dist/

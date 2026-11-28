@@ -1,0 +1,141 @@
+:root {
+  --bg: #f8f6f1;
+  --ink: #0c0c0c;
+  --muted: #5f5d57;   /* mind. 6:1 auf Grund und Weiß (WCAG AA auch für 13 px) */
+  --rule: #d7d1c3;
+  --accent: #cabb98;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); margin: 0; }
+a { color: inherit; }
+.admin-top {
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: 0 28px;
+}
+.admin-brand { font-weight: 800; text-decoration: none; }
+.admin-top nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.admin-top nav a { color: var(--muted); font-size: 14px; font-weight: 700; text-decoration: none; }
+.admin-main { margin: 0 auto; max-width: 1180px; padding: 32px 24px 64px; }
+h1 { font-size: clamp(34px, 5vw, 64px); letter-spacing: -0.04em; line-height: .95; margin: 0 0 28px; }
+h2 { margin: 0 0 18px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.card, .panel {
+  background: #fff;
+  border: 1px solid var(--rule);
+  padding: 22px;
+}
+.metric { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.metric strong { color: var(--ink); display: block; font-size: 38px; margin-top: 8px; }
+form.stack, .stack { display: grid; gap: 16px; }
+label { color: var(--muted); display: grid; font-size: 13px; font-weight: 750; gap: 8px; }
+input, textarea, select {
+  background: #fbfaf7;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 500; font-size: 15px; line-height: 1.5; font-family: inherit;
+  padding: 11px 12px;
+  width: 100%;
+}
+textarea { min-height: 130px; resize: vertical; }
+button, .button {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 750; font-size: 14px; line-height: 1; font-family: inherit;
+  min-height: 44px;
+  padding: 0 16px;
+  place-items: center;
+  text-decoration: none;
+}
+.button.secondary, button.secondary { background: #fff; border-color: var(--rule); color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+table { background: #fff; border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--rule); padding: 12px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.thumb { background: #e9e1d1; border: 1px solid var(--rule); display: block; height: 90px; object-fit: cover; width: 130px; }
+.thumb-error {
+  align-items: center;
+  background: #fff5f5;
+  border: 1px solid #9f1d1d;
+  color: #9f1d1d;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 750;
+  height: 90px;
+  justify-content: center;
+  padding: 8px;
+  width: 130px;
+}
+.cropper {
+  background: #1f1a14;
+  border: 1px solid var(--rule);
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.cropper canvas {
+  background: #1f1a14;
+  cursor: grab;
+  display: block;
+  max-width: 100%;
+}
+.cropper small {
+  color: #fff;
+}
+.notice { background: #fff; border: 1px solid var(--rule); margin-bottom: 18px; padding: 14px 16px; }
+.error { border-color: #9f1d1d; color: #9f1d1d; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.texte-seiten { display: grid; gap: 12px; margin: 0 0 16px; }
+.texte-gruppe { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.texte-gruppe-name { font-weight: 800; margin-right: 4px; }
+.texte-seiten a { align-items: center; border: 1px solid var(--ink); display: inline-flex; min-height: 44px; padding: 0 16px; text-decoration: none; }
+.texte-seiten a:hover { background: var(--accent); }
+.texte-seiten a[aria-current="page"] { background: var(--ink); color: var(--bg); font-weight: 800; }
+.texte-hinweis { margin-bottom: 16px; }
+.texte-hilfe { margin-bottom: 16px; padding: 4px 22px; }
+.texte-hilfe summary { cursor: pointer; font-weight: 800; min-height: 44px; padding: 12px 0; }
+.texte-hilfe ul { display: grid; gap: 8px; margin: 0 0 14px; padding-left: 20px; }
+.texte-hilfe code { background: var(--bg); overflow-wrap: anywhere; padding: 0 4px; }
+@media (max-width: 760px) {
+  .admin-top { align-items: flex-start; flex-direction: column; padding: 18px; }
+  th:nth-child(4), td:nth-child(4) { display: none; }
+}
+.texte-form { display: grid; gap: 16px; }
+.texte-form textarea { min-height: 0; }
+.texte-form fieldset { margin: 0; min-width: 0; }
+.texte-form legend { font-size: 18px; font-weight: 800; padding: 0 8px; }
+.texte-felder { display: grid; gap: 16px; }
+.texte-feld { display: grid; gap: 6px; align-content: start; }
+.speichern-leiste { background: var(--bg); border-top: 1px solid var(--rule); bottom: 0; padding: 12px 0; position: sticky; z-index: 5; }
+@media (min-width: 900px) {
+  .texte-felder { grid-template-columns: 1fr 1fr; }
+  .texte-feld.lang { grid-column: 1 / -1; }
+}
+
+/* Lebenslauf (Schlicht-CMS Teil 4): Einträge als Kästen im Bereich, unsichtbarer erster Knopf für Enter = Speichern */
+.enter-speichert { border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; min-height: 0; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
+.lebenslauf-eintrag { border: 1px solid var(--rule); display: grid; gap: 12px; margin: 16px 0 0; min-width: 0; padding: 12px 16px 16px; }
+.lebenslauf-neu { border-style: dashed; }
+.texte-form .lebenslauf-eintrag legend { font-size: 16px; }
+.lebenslauf-zuruecksetzen { display: grid; gap: 12px; margin-top: 16px; }
+
+/* Statistik: Tabellen mit CSS-Balken (Breite als Inline-Stil aus app/statistik.php, relativ zum größten Wert) */
+.statistik-hinweis { max-width: 70ch; }
+.statistik-raster { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 900px) { .statistik-raster { grid-template-columns: 1fr 1fr; } }
+.statistik-block { min-width: 0; }
+.statistik-tabelle th[scope="row"] { color: var(--ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; text-transform: none; }
+.statistik-tabelle .zahl { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.statistik-tabelle td.zahl:first-of-type { position: relative; width: 45%; z-index: 0; }
+.statistik-balken { background: var(--accent); bottom: 8px; left: 0; opacity: .55; position: absolute; top: 8px; z-index: -1; }
+.statistik-leer { color: var(--muted); margin: 0; }

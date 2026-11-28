@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- kopfbereich --><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F3EF">
+<meta property="og:title" content="Homepage von Benedikt Pirker">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/bilder/zeichen.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/schlicht.css">
+<script src="/assets/js-an.js"></script>
+<script type="module" src="/assets/schlicht.js"></script><!-- /kopfbereich -->
+<title>Marie · Projekte · Benedikt Pirker</title>
+<meta name="description" content="Marie: Buchhaltung für die österreichische Einnahmen-Ausgaben-Rechnung, mit kontrollierter Übergabe an die Steuerberatung.">
+</head>
+<body>
+<!-- kopf --><a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf">
+  <div class="rahmen kopf-innen">
+    <a class="wortmarke" href="/start/">Benedikt Pirker</a>
+    <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptmenue"><span class="menue-zeichen" aria-hidden="true"></span>Menü</button>
+    <nav class="menue" id="hauptmenue" aria-label="Hauptnavigation">
+      <ul role="list">
+        <li><a href="/start/">Start</a></li>
+        <li><a href="/projekte/" aria-current="true">Projekte</a></li>
+        <li><a href="/arbeitsweise/">Arbeitsweise</a></li>
+        <li><a href="/lebenslauf/">Lebenslauf</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/kontakt/">Kontakt</a></li>
+        <li class="menue-raum"><a href="/">3D-Arbeitszimmer <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header><!-- /kopf -->
+
+<main id="inhalt" data-projekt="marie">
+  <div class="rahmen seitenkopf">
+    <nav class="pfad" aria-label="Pfad"><a href="/projekte/">Projekte</a> <span aria-hidden="true">/</span> <span aria-current="page">Marie</span></nav>
+    <h1 data-feld="titel">Marie</h1>
+    <p class="lead" data-feld="satz">Buchhaltung für die österreichische Einnahmen-Ausgaben-Rechnung, mit kontrollierter Übergabe an die Steuerberatung.</p>
+    <dl class="eckdaten">
+      <div><dt>Art</dt><dd>iPhone-App und Web-App</dd></div>
+      <div><dt>Status</dt><dd>Erhältlich</dd></div>
+      <div><dt>Seit</dt><dd>2026</dd></div>
+    </dl>
+  </div>
+
+  <section class="abschnitt" aria-label="Beschreibung">
+    <div class="rahmen spalten">
+    <div>
+      <h2>Worum es geht</h2>
+      <p>Marie ist eine Buchhaltungs-App für die österreichische Einnahmen-Ausgaben-Rechnung. Es gibt sie als iPhone-App und im Browser. Ich habe sie für kleine Unternehmen gebaut, die Belege und Rechnungen selbst führen und ihre Unterlagen danach an die Steuerberatung weitergeben.</p>
+      <h2>Was die App kann</h2>
+      <ul>
+        <li>Belege scannen und Ausgaben erfassen.</li>
+        <li>Rechnungen erstellen und Kunden verwalten.</li>
+        <li>Banktransaktionen kategorisieren.</li>
+        <li>Die Übergabe an die Steuerberatung kontrolliert abwickeln: mit Prüfsumme und manueller Freigabe.</li>
+      </ul>
+      <h2>Wie sie entstanden ist</h2>
+      <p>Marie ist in mehreren Phasen entstanden. Für jede Phase habe ich Anforderungen und Prüfregeln festgelegt und sie mit KI-Agenten umgesetzt. Jede Phase hat einen eigenen Prüflauf und eine Liste, die jede Anforderung bis zum Test zurückverfolgt. Steuerliche Vorschläge übernimmt die App erst nach ausdrücklicher Bestätigung; am Ende entscheidet ein Mensch.</p>
+      <h2>Stand</h2>
+      <p>Marie ist erhältlich.</p>
+      <ul class="merkmale" role="list" aria-label="Merkmale"><li>iOS</li><li>Web</li><li>E/A-Rechnung</li><li>Prüfsumme</li><li>Österreich</li></ul>
+    </div>
+    <aside class="demo-kasten" aria-labelledby="demo-titel">
+      <h2 id="demo-titel">Demo</h2>
+      <p>Demo mit Beispieldaten. Eingaben bleiben nur in diesem Browser und werden nicht übertragen.</p>
+      <p><a class="knopf knopf-voll" href="/demos/marie/">Demo öffnen</a></p>
+    </aside>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="bilder-titel">
+    <div class="rahmen">
+      <h2 id="bilder-titel">Bilder</h2>
+      <p class="leise">Aufnahmen der Demo mit Beispieldaten.</p>
+      <div class="galerie">
+        <figure class="bildschirm bildschirm-breit">
+          <img src="/assets/bilder/projekte/marie-breit.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Screenshot der Demo mit Beispieldaten: Übersicht von Marie im Browser mit Einnahmen, Ausgaben, offenen Rechnungen und dem Einnahmenverlauf.">
+          <figcaption class="leise">Die Übersicht im Browser: Einnahmen, Ausgaben, offene Rechnungen und der Verlauf der Einnahmen. Alle Daten sind erfunden.</figcaption>
+        </figure>
+        <figure class="bildschirm">
+          <img src="/assets/bilder/projekte/marie-handy.webp" width="600" height="1298" loading="lazy" decoding="async" alt="Screenshot der Demo mit Beispieldaten: Übersicht von Marie in Handybreite mit den Knöpfen „Beleg erfassen“ und „Rechnung erstellen“.">
+          <figcaption class="leise">Dieselbe Übersicht in Handybreite. Von hier aus werden Belege erfasst und Rechnungen erstellt.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="rahmen">
+    <p class="linie-oben"><a class="mehr mehr-zurueck" href="/projekte/">Alle Projekte</a></p>
+  </div>
+</main>
+
+<!-- fuss --><footer class="fuss">
+  <div class="rahmen fuss-innen">
+    <p class="fuss-name"><span class="wortmarke-klein">Benedikt Pirker</span> · BP Solutions</p>
+    <p class="fuss-mail">E-Mail: <a href="mailto:office@bp-solutions.at" data-cms-email>office@bp-solutions.at</a></p>
+    <nav aria-label="Rechtliches">
+      <ul class="fuss-links" role="list">
+        <li><a href="/impressum/">Impressum</a></li>
+        <li><a href="/datenschutz/">Datenschutz</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer><!-- /fuss -->
+</body>
+</html>
