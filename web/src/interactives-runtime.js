@@ -31,12 +31,11 @@ export function createInteractives({model, camera, canvas, navigate, screens, ha
   const cam = {x: NaN, y: NaN, z: NaN, rx: NaN, ry: NaN, fov: NaN};
   const ray = new THREE.Raycaster(), tmp = new THREE.Vector3(), box = new THREE.Box3();
   const label = document.querySelector('#thing-label'), note = document.querySelector('#soon-note');
-  const locked = () => document.pointerLockElement === canvas;
   const current = () => focused ?? hovered;
 
   function pick(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const {x, y} = aimNdc({locked: locked(), clientX, clientY, rect});
+    const {x, y} = aimNdc({clientX, clientY, rect});
     camera.updateMatrixWorld();
     ray.setFromCamera({x, y}, camera);
     const hit = ray.intersectObjects(pickables, false)[0];
@@ -70,9 +69,8 @@ export function createInteractives({model, camera, canvas, navigate, screens, ha
     const p = placeLabel({x, y, w, h, vw: innerWidth, vh: innerHeight, avoid: screenRect(item)});
     label.style.transform = `translate(${Math.round(p.left)}px,${Math.round(p.top)}px)`;
   }
-  function anchor(item) {                                    // Bildpunkt des Objekts (Tastatur) oder Zeiger/Fadenkreuz
-    if (focused === item || locked() || !hasPointer) {
-      if (locked()) return {x: innerWidth / 2, y: innerHeight / 2};
+  function anchor(item) {                                    // Bildpunkt des Objekts (Tastatur) oder Zeiger
+    if (focused === item || !hasPointer) {
       const c = centerOf(item).project(camera);
       return {x: (c.x + 1) / 2 * innerWidth, y: (1 - c.y) / 2 * innerHeight};
     }
@@ -100,37 +98,32 @@ export function createInteractives({model, camera, canvas, navigate, screens, ha
   function setHover(item) {
     if (item === hovered) return;
     hovered = item;
-    canvas.style.cursor = item ? 'pointer' : 'grab';
-    document.body.classList.toggle('aim-hit', Boolean(item));
+    canvas.style.cursor = item ? 'pointer' : '';
   }
 
   // Zeigerereignisse
   canvas.addEventListener('pointermove', e => { last = e; hasPointer = true; pointerMoved = true; });
   canvas.addEventListener('pointerleave', () => { hasPointer = false; canvas.style.cursor = ''; setHover(null); });
   // W9: Klick-Entscheidung an einer Stelle (click-logic.js). Treffer beim Drücken und beim Loslassen müssen übereinstimmen;
-  // freie Maus trifft unter dem Zeiger, gefangene Maus unter dem Fadenkreuz. Ein Druck, der eine Karte schließt, tut sonst nichts.
+  // Ein Druck, der eine Karte schließt, tut sonst nichts.
   const card = document.querySelector('#egg-card');
   let cardOpenAtDown = false;
   document.addEventListener('pointerdown', () => { cardOpenAtDown = Boolean(card && !card.hidden); }, true);   // vor dem Schließen der Karte
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) { down = null; return; }
     if (e.pointerType !== 'mouse') { hasPointer = true; last = e; }
-    down = {x: e.clientX, y: e.clientY, id: e.pointerId, travel: 0, dismissed: cardOpenAtDown, hit: screens.isOpen() ? null : pick(e.clientX, e.clientY)?.entry.id ?? null};
+    down = {x: e.clientX, y: e.clientY, id: e.pointerId, dismissed: cardOpenAtDown, hit: screens.isOpen() ? null : pick(e.clientX, e.clientY)?.entry.id ?? null};
   });
-  document.addEventListener('pointermove', e => { if (down && e.pointerId === down.id && locked()) down.travel += Math.abs(e.movementX ?? 0) + Math.abs(e.movementY ?? 0); });
   canvas.addEventListener('pointerup', e => {
     if (!down || e.pointerId !== down.id) return;
     const press = down; down = null;
     const dialogOpen = screens.isOpen();
     const item = dialogOpen ? null : pick(e.clientX, e.clientY);
-    const decision = decideClick({pointerType: e.pointerType || 'mouse', locked: locked(), dialogOpen, moved: pressMoved(press, {x: e.clientX, y: e.clientY}, press.travel),
-      downHit: press.hit, upHit: item?.entry.id ?? null, dismissed: press.dismissed, canCapture: navigate.canCapture?.() ?? false});
+    const decision = decideClick({pointerType: e.pointerType || 'mouse', dialogOpen, moved: pressMoved(press, {x: e.clientX, y: e.clientY}),
+      downHit: press.hit, upHit: item?.entry.id ?? null, dismissed: press.dismissed});
     if (import.meta.env.DEV) window.__lastClick = decision;
     if (decision === 'close') screens.close();
-    else if (decision === 'capture') navigate.capture();
-    else if (decision === 'release') navigate.release?.();
     else if (decision === 'activate') {
-      navigate.release?.();   // Fenster, Karten und Links brauchen den Mauszeiger
       if (e.pointerType !== 'mouse') { last = e; setHover(item); }
       actionFor(item, {via: 'pointer', x: e.clientX, y: e.clientY});
     }
@@ -159,7 +152,7 @@ export function createInteractives({model, camera, canvas, navigate, screens, ha
     const moved = cam.x !== camera.position.x || cam.y !== camera.position.y || cam.z !== camera.position.z || cam.rx !== camera.rotation.x || cam.ry !== camera.rotation.y || cam.fov !== camera.fov;
     if (moved) Object.assign(cam, {x: camera.position.x, y: camera.position.y, z: camera.position.z, rx: camera.rotation.x, ry: camera.rotation.y, fov: camera.fov});
     if (screens.isOpen()) { setHover(null); }
-    else if (shouldRaycast({pointerMoved, cameraMoved: moved, hasPointer, locked: locked()})) setHover(pick(last.clientX, last.clientY));
+    else if (shouldRaycast({pointerMoved, cameraMoved: moved, hasPointer})) setHover(pick(last.clientX, last.clientY));
     pointerMoved = false;
     for (const item of items.values()) {
       const level = glowLevel({kind: item.entry.kind, boost: item.entry.boost, time: seconds, hover: (current() === item && !screens.isOpen()) || performance.now() < (item.pulseUntil ?? 0), reduced: reduce.matches});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lookFromTarget,lookDirection,clampLook,applyDrag,approach,limitsAround,walk,clampToRoom,applyZoom,ZOOM_MIN} from './look.js';
+import {lookFromTarget,lookDirection,clampLook,applyDrag,approach,limitsAround,applyZoom,ZOOM_MIN} from './look.js';
 
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<eps,`${a} != ${b}`);
 const limits={yawMin:-1,yawMax:1,pitchMin:-.5,pitchMax:.4};
@@ -48,24 +48,6 @@ test('limitsAround centres the yaw range on the base direction', () => {
   const l=limitsAround({yaw:.5,pitch:-.2},.8,-.75,.5);
   near(l.yawMin,-.3,1e-9);near(l.yawMax,1.3,1e-9);
   assert.equal(l.pitchMin,-.75);assert.equal(l.pitchMax,.5);
-});
-
-test('walking forward follows the view direction and keeps inside the room', () => {
-  const ahead=walk(0,1,0,.5);
-  near(ahead[0],0);near(ahead[1],.5);
-  const left=walk(0,0,Math.PI/2,.5);
-  near(left[0],-.5);near(left[1],0,1e-9);
-  const back=walk(0,1,0,-.5);
-  near(back[1],1.5);
-  assert.deepEqual(walk(0,0,0,50),[0,-1]);
-  assert.deepEqual(walk(0,0,0,-50),[0,1.8]);
-  assert.ok(Math.abs(walk(0,0,Math.PI/2,50)[0])<=1.1);
-});
-
-test('all fixed standpoints lie inside the walkable area', () => {
-  for (const [x,z] of [[0,1.1],[0,-.25],[0,-.94],[.7,1.05],[-.45,-.95],[.45,-.95]]) {
-    const c=clampToRoom(x,z);near(c[0],x);near(c[1],z);
-  }
 });
 
 test('zoom narrows the view when pinching out, widens back, and stays between ZOOM_MIN and 1', () => {

@@ -83,7 +83,7 @@ test('A2-3 Tiefe: Grenze 3 %, kleine Geräte halbe Stärke', () => {
     assert.equal(k.du, s.du / 2); assert.equal(k.dv, s.dv / 2);
   }
   // Seeblick (ROOM_VIEWS.lake) liegt unter der Grenze, damit die Kamerafahrt dort noch wirkt
-  const [x, y, z] = ROOM_VIEWS.lake.position;
+  const [x, y, z] = [-.6, 1.42, -1.1];   // früherer Seeblick-Standpunkt
   const lake = parallaxShift({x, y, z}, ref, 'links'), lake2 = parallaxShift({x: x - 0.3, y, z: z - 0.3}, ref, 'links');
   assert.ok(Math.abs(lake.du) < PARALLAX_MAX && Math.abs(lake2.du) < PARALLAX_MAX && lake2.du !== lake.du);
   const sm = parallaxShift({x, y, z}, ref, 'links', {small: true});

@@ -49,10 +49,9 @@ export function glowLevel({kind, time = 0, hover = false, reduced = false, boost
   return hover ? level + GLOW_HOVER : level;
 }
 
-export const shouldRaycast = ({pointerMoved, cameraMoved, hasPointer, locked}) => Boolean((hasPointer || locked) && (pointerMoved || cameraMoved));
+export const shouldRaycast = ({pointerMoved, cameraMoved, hasPointer}) => Boolean(hasPointer && (pointerMoved || cameraMoved));
 
-export function aimNdc({locked, clientX, clientY, rect}) {
-  if (locked) return {x: 0, y: 0};
+export function aimNdc({clientX, clientY, rect}) {
   return {x: (clientX - rect.left) / rect.width * 2 - 1, y: -((clientY - rect.top) / rect.height * 2 - 1)};
 }
 
@@ -60,7 +59,7 @@ export function aimNdc({locked, clientX, clientY, rect}) {
 const soon = () => 'soon'; soon.soon = true;
 export const handlerFor = (entry, handlers) => handlers[entry.id] ?? soon;
 
-// Etikett neben einen Punkt setzen (Zeiger, Fadenkreuz oder Objektmitte), immer vollständig im Bild.
+// Etikett neben einen Punkt setzen (Zeiger oder Objektmitte), immer vollständig im Bild.
 // avoid (optional, Pixelrechteck {left, top, right, bottom}): Bildschirmfläche eines Monitors. Läge das Etikett darauf,
 // rückt es über die Fläche (sonst darunter), damit es den Bildschirminhalt nicht verdeckt (Befund I, 2026-11-24).
 export function placeLabel({x, y, w, h, vw, vh, margin = 8, dx = 14, dy = 18, avoid = null}) {

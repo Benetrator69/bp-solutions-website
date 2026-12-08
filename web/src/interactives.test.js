@@ -80,18 +80,16 @@ test('Hover hellt jede Art auf, Hauptwege stärker als ihr Ruhewert', () => {
 });
 
 test('Raycast nur bei Zeigerbewegung oder Kamerabewegung', () => {
-  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: false, hasPointer: true, locked: false}), false);
-  assert.equal(shouldRaycast({pointerMoved: true, cameraMoved: false, hasPointer: true, locked: false}), true);
-  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: true, hasPointer: true, locked: false}), true);
-  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: true, hasPointer: false, locked: false}), false, 'kein Zeiger im Fenster');
-  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: true, hasPointer: false, locked: true}), true, 'Fadenkreuz braucht keinen Zeiger');
+  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: false, hasPointer: true}), false);
+  assert.equal(shouldRaycast({pointerMoved: true, cameraMoved: false, hasPointer: true}), true);
+  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: true, hasPointer: true}), true);
+  assert.equal(shouldRaycast({pointerMoved: false, cameraMoved: true, hasPointer: false}), false, 'kein Zeiger im Fenster');
 });
 
-test('Zielpunkt: Zeigerposition bei freier Maus, Bildmitte bei gefangener', () => {
+test('Zielpunkt: Zeigerposition', () => {
   const rect = {left: 100, top: 50, width: 800, height: 400};
-  assert.deepEqual(aimNdc({locked: false, clientX: 500, clientY: 250, rect}), {x: 0, y: -0});
-  assert.deepEqual(aimNdc({locked: false, clientX: 100, clientY: 50, rect}), {x: -1, y: 1});
-  assert.deepEqual(aimNdc({locked: true, clientX: 100, clientY: 50, rect}), {x: 0, y: 0});
+  assert.deepEqual(aimNdc({clientX: 500, clientY: 250, rect}), {x: 0, y: -0});
+  assert.deepEqual(aimNdc({clientX: 100, clientY: 50, rect}), {x: -1, y: 1});
 });
 
 test('Aktion: eingehängte Funktion oder Platzhalter „Kommt bald“', () => {

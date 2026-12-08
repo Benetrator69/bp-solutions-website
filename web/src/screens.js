@@ -149,7 +149,6 @@ export function createScreens(model, camera, canvas, navigate, {now = () => new 
       if (s.index === index) { const dx = position.x - s.base.x, dz = position.z - s.base.z, len = Math.hypot(dx, dz) || 1; s.dir = [dx / len, dz / len]; }
       s.target = s.index === index ? 1 : 0;
     }
-    if (document.pointerLockElement === canvas) document.exitPointerLock();   // in der Nahansicht braucht man den Mauszeiger
     openIndex = index;
     const builtIn = show(index, options);
     dialog.hidden = false; document.body.classList.add('monitor-focused');

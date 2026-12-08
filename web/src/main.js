@@ -30,8 +30,6 @@ import {createDisplayGlass} from './display-glass.js';
 import {decideDevice,collectSignals,schwachParam,phoneRedirect,phoneSignals} from './device-check.js';
 import {pixelRatioFor,roomCovered,smallTouch} from './render-policy.js';
 import {createSpots} from './spots-ui.js';
-import {obstaclesFromModel} from './obstacles-runtime.js';
-import {createDoor} from './door-runtime.js';
 import {createControlsUI} from './controls-ui.js';
 import './style.css';
 import './screens.css';
@@ -63,7 +61,7 @@ async function start(loading){
   renderer.setPixelRatio(pixelRatioFor({devicePixelRatio,phone:capPixels()}));renderer.shadowMap.enabled=!baked;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   document.querySelector('#room').append(renderer.domElement);
-  renderer.domElement.setAttribute('aria-label','Arbeitszimmer, 3D-Ansicht. Klicken und die Maus bewegen oder ziehen zum Umsehen, mit Pfeil hoch und runter vor und zurück gehen, mit dem Mausrad heranholen, mit den Ansichtsknöpfen den Standort wechseln, Dinge anklicken. Taste Fragezeichen zeigt die Steuerung. Dieselben Inhalte stehen in der schlichten Version ohne 3D.');
+  renderer.domElement.setAttribute('aria-label','Arbeitszimmer, 3D-Ansicht. Dinge anklicken, mit dem Mausrad heranholen. Taste Fragezeichen zeigt die Steuerung. Dieselben Inhalte stehen in der schlichten Version ohne 3D.');
   renderer.domElement.tabIndex=0;renderer.domElement.id='room-canvas';
   const scene=new THREE.Scene();scene.background=new THREE.Color('#161d30');
   const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,260);
@@ -78,17 +76,7 @@ async function start(loading){
   if(baked){bakedLight=await createBakedLight(model,scene,import.meta.env.BASE_URL,files.lightmapPrefix,()=>loading.lightLoaded(),loading.lightExpected);await bakedLight.start(roomTime(now()),ausblickMode()==='foto'?weatherFor(now(),location.search).kind:'klar');if(import.meta.env.DEV){window.__baked=bakedLight;console.info('baked light',bakedLight.info());}}
   const clock=createDeskClock(model),lighting=createLighting(scene,model,renderer,{baked}),navigate=createNavigation(camera,renderer.domElement);
   createSpots({navigate});
-  // N1: Gehen ohne Wege durch Möbel und Wände; Tür öffnet beim Nähern; Erklärung der Steuerung
-  const obstacles=obstaclesFromModel(model);
-  if(obstacles.bounds)navigate.setObstacles(obstacles);
-  if(import.meta.env.DEV){window.__obstacles=obstacles;window.__navigate=navigate;}
-  const door=createDoor({model,camera,url:SIMPLE_VERSION_URL,reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches});
-  if(import.meta.env.DEV)window.__door=door;
-  navigate.setDoorOpen(()=>Boolean(door.state()?.shown));   // Spec D §2: offen = nah und im Blickkegel, also nur mit sichtbarem Tür-Knopf
-  const back=document.querySelector('#back-btn');
-  // Nach dem Klick verschwindet der Knopf: Fokus auf die wieder aktive Ansicht, sonst auf die Fläche (nicht auf body fallen lassen)
-  back?.addEventListener('click',()=>{navigate.back();const a=document.querySelector('[data-view].active');(a&&a.offsetParent?a:document.querySelector('canvas'))?.focus({preventScroll:true});});
-  document.addEventListener('room:offspot',e=>{if(back)back.hidden=!e.detail.off;const live=document.querySelector('#view-live');if(live&&e.detail.off)live.textContent='Knopf „Zurück“ verfügbar';});
+  if(import.meta.env.DEV)window.__navigate=navigate;
   createControlsUI();
   // W4: Desktop -> Handy ('Im Handy öffnen') und Desktop -> Dinge im Raum (Lebenslauf, Kontakt) laufen über das Anklick-System.
   let interactives=null;
@@ -149,7 +137,7 @@ async function start(loading){
     if(document.hidden)return;
     navigate();
     if(roomCovered({openIndex:screens.current,width:innerWidth})){screens.tick();return;}
-    interactives.tick();eggs.tick();screens.tick();door.tick();landscape.tick();windowGlass.tick();renderer.render(scene,camera);
+    interactives.tick();eggs.tick();screens.tick();landscape.tick();windowGlass.tick();renderer.render(scene,camera);
   });
   renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();loading.fail(null,'context');});
   window.addEventListener('pagehide',event=>{if(!event.persisted)clearInterval(timer);});

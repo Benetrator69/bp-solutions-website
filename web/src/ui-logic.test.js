@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isInteraction, titleMode, titleAnimates, modelFraction, overallProgress, monotonic, offerSimpleVersion, failureMessage, EXPECTED_MODEL_BYTES, LOADED_ANNOUNCEMENT, viewAnnouncement} from './ui-logic.js';
+import {isInteraction, titleMode, titleAnimates, modelFraction, overallProgress, monotonic, offerSimpleVersion, failureMessage, EXPECTED_MODEL_BYTES, LOADED_ANNOUNCEMENT} from './ui-logic.js';
 import {readFileSync} from 'node:fs';
 
 test('Titel: groß bis zur ersten Interaktion, dann klein', () => {
@@ -80,9 +80,3 @@ test('Bildleser: Ladeende wird angesagt, die Ansage hat einen festen Platz in in
   assert.match(readFileSync(new URL('./loading-screen.js', import.meta.url), 'utf8'), /#load-live/);
 });
 
-test('viewAnnouncement: Ansichtsname mit Präfix, ohne Namen nichts', () => {
-  assert.equal(viewAnnouncement('Rückwand'), 'Ansicht: Rückwand');
-  assert.equal(viewAnnouncement('  Der Raum '), 'Ansicht: Der Raum');
-  assert.equal(viewAnnouncement(''), '');
-  assert.equal(viewAnnouncement(undefined), '');
-});

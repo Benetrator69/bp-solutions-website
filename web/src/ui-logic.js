@@ -54,6 +54,3 @@ export function failureMessage(error, kind) {
 
 // Ansage für Bildleser, sobald der Raum fertig geladen ist (das Ladebild verschwindet, die Dinge-Liste füllt sich).
 export const LOADED_ANNOUNCEMENT = 'Der Raum ist geladen. Alle Dinge im Raum stehen als Knöpfe in der Liste „Dinge im Raum“, die schlichte Version ist der erste Link.';
-
-// Desktop: Ansage nach Klick auf einen Ansichtsknopf (im Handy-Layout sagt die Platzleiste den Namen selbst an).
-export const viewAnnouncement = name => (String(name ?? '').trim() ? `Ansicht: ${String(name).trim()}` : '');

@@ -27,17 +27,6 @@ export function limitsAround(base,yawRange,pitchMin,pitchMax){
   return {yawMin:base.yaw-yawRange,yawMax:base.yaw+yawRange,pitchMin,pitchMax};
 }
 
-// Begehbare Fläche: zwischen Schreibtischkante und Vorderwand, mit Abstand zu Regal, Beistelltisch und Bank.
-// Rechteckraum: parallele Seitenwände bei ±2,1 m, Regal/Beistelltisch/Bank davor -> fest ±1,1 m.
-export function clampToRoom(x,z){
-  return [clamp(x,-1.1,1.1),clamp(z,-1.0,1.8)];
-}
-
-// Einen Schritt in Blickrichtung (distance > 0) oder zurück, immer auf gleicher Höhe.
-export function walk(x,z,yaw,distance){
-  return clampToRoom(x-Math.sin(yaw)*distance,z-Math.cos(yaw)*distance);
-}
-
 // Heranholen: Blickwinkel-Faktor zwischen ZOOM_MIN (ganz nah) und 1 (Grundansicht). amount > 0 holt heran.
 export const ZOOM_MIN=.28;
 export function applyZoom(zoom,amount){
