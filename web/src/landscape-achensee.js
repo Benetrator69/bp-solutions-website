@@ -1,18 +1,9 @@
 import {NOISE_GLSL} from './landscape-noise.js';
 
-// Designprobe I „Ausblick – ein gemeinsames Bild“ (?ausblick=achensee).
-// Ein Panorama für beide Fenster: Der Raum steht am Seeufer, der See liegt ringsum unter dem Horizont und läuft
-// hinter der Rückwand (az = 0) durch. Links (az < 0) der bewaldete Hang mit Dorf und Wiesen, rechts (az > 0) die
-// Schneegipfel hinter dem See und der rechte Waldhang. Ebenen von hinten nach vorn: Himmel, Gipfel, grüne Vorberge,
-// Seitenhänge, Ufer mit Dorf, Wasser (Spiegelung derselben Ebenen), Nadelbäume im Vordergrund.
-// Winkel: az = atan(x, −z), wächst nach rechts; h = Höhe über dem Horizont (tan des Höhenwinkels).
-export const achenseeFragmentShader = /* glsl */`
-precision highp float;
-varying vec3 vDir;
-uniform float uDay, uWarm, uTime, uDawn, uDusk, uSunAz, uSunH;
+// Teil A: Himmel, Tageszeitfarben und Nachtwerte, gemeinsam für die gerechnete Landschaft und den Foto-Ausblick.
+// Erwartet die Uniforms uDay, uWarm, uTime, uDawn, uDusk, uSunAz, uSunH und NOISE_GLSL davor.
+export const SKY_GLSL = /* glsl */`
 const float MOON_AZ = 0.95, MOON_H = 0.22;
-
-${NOISE_GLSL}
 // Lichtrichtung für Flanken: bei hoher Sonne etwas weiter rechts, damit mittags alle Gipfel von rechts beleuchtet sind
 float lightAz(){ return uSunAz + 0.35 * smoothstep(0.3, 0.8, uSunH); }
 float nightW(){ return (1.0 - uDay) * (1.0 - uWarm); }
@@ -67,6 +58,20 @@ vec3 sky(float az, float h){
   vec3 cuCol = tod(mix(cDark, cLit, smoothstep(0.69, 0.80, d))) + nw * 0.02;
   return mix(col, cuCol, cu * (0.3 + 0.6 * max(uDay, uWarm)));
 }
+`;
+
+// Designprobe I „Ausblick – ein gemeinsames Bild“ (?ausblick=achensee).
+// Ein Panorama für beide Fenster: Der Raum steht am Seeufer, der See liegt ringsum unter dem Horizont und läuft
+// hinter der Rückwand (az = 0) durch. Links (az < 0) der bewaldete Hang mit Dorf und Wiesen, rechts (az > 0) die
+// Schneegipfel hinter dem See und der rechte Waldhang. Ebenen von hinten nach vorn: Himmel, Gipfel, grüne Vorberge,
+// Seitenhänge, Ufer mit Dorf, Wasser (Spiegelung derselben Ebenen), Nadelbäume im Vordergrund.
+// Winkel: az = atan(x, −z), wächst nach rechts; h = Höhe über dem Horizont (tan des Höhenwinkels).
+export const achenseeFragmentShader = /* glsl */`
+precision highp float;
+varying vec3 vDir;
+uniform float uDay, uWarm, uTime, uDawn, uDusk, uSunAz, uSunH;
+${NOISE_GLSL}
+${SKY_GLSL}
 // Gipfelform: spitz zulaufende, leicht hohle Flanken (links und rechts verschieden steil)
 float peak(float x, float c, float hgt, float wl, float wr){
   float u = x < c ? (c - x) / wl : (x - c) / wr;

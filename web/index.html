@@ -4,7 +4,7 @@
 <link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><noscript><style>#status{display:none}</style></noscript></head>
 <body class="intro-big loading">
-  <nav class="top-access" aria-label="Alternative Ansicht"><a class="simple-link" href="{{SIMPLE_VERSION_URL}}">Schlichte Version <span aria-hidden="true">→</span></a><a class="skip-room" href="#room-canvas">Zum Raum springen</a></nav>
+  <nav class="top-access" aria-label="Ton und alternative Ansicht"><a class="simple-link" href="{{SIMPLE_VERSION_URL}}">Schlichte Version <span aria-hidden="true">→</span></a><a class="skip-room" href="#room-canvas">Zum Raum springen</a><button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ton an</span></button></nav>
   <nav id="things" class="sr-only" aria-label="Dinge im Raum"><ul></ul></nav>
   <div id="music-panel" role="group" aria-label="Musik" hidden><span class="music-title" aria-hidden="true">♪ Musik an</span><button type="button" data-music="down">leiser</button><span class="music-level" aria-live="polite"></span><button type="button" data-music="up">lauter</button><button type="button" data-music="off" class="music-off">Musik aus</button></div>
   <header><p id="title-by" aria-hidden="true">Benedikt Pirker · KI &amp; Prozessautomatisierung</p><h1 id="title">Arbeitszimmer<span class="sr-only"> von Benedikt Pirker</span></h1><div class="live"><span class="live-dot"></span><span id="mood">Deine Ortszeit</span><time id="time">—</time></div></header>
@@ -14,7 +14,8 @@
   <footer>
     <p id="instructions"></p>
     <nav id="spots" aria-label="Plätze im Raum"><div class="spots-row"><button type="button" class="spot-arrow" data-step="-1" aria-label="Voriger Platz">‹</button><p class="spot-name" aria-live="polite"></p><button type="button" class="spot-arrow" data-step="1" aria-label="Nächster Platz">›</button></div><div class="spots-dots"></div></nav>
-    <nav class="views" aria-label="Ansicht wählen"><button data-view="room" class="active" aria-pressed="true">Der Raum</button><button data-view="wall" aria-pressed="false">Rückwand</button><button data-view="desk" aria-pressed="false">Schreibtisch</button><button data-view="reading" aria-pressed="false">Leseecke</button><button data-view="lake" aria-pressed="false">Seeblick</button><button data-view="alps" aria-pressed="false">Alpenblick</button></nav>
+    <nav class="views" aria-label="Ansicht wählen"><button data-view="room" class="active" aria-pressed="true">Der Raum</button><button data-view="wall" aria-pressed="false">Rückwand</button><button data-view="desk" aria-pressed="false">Schreibtisch</button><button data-view="lake" aria-pressed="false">Seeblick</button><button data-view="alps" aria-pressed="false">Alpenblick</button></nav>
+    <button type="button" id="back-btn" class="back-btn" hidden>↺ Zurück</button>
   </footer>
   <nav class="legal" aria-label="Rechtliches"><a href="{{IMPRESSUM_URL}}">Impressum</a><a href="{{DATENSCHUTZ_URL}}">Datenschutz</a></nav>
   <div id="egg-card" role="dialog" aria-modal="false" hidden><button type="button" class="egg-x" aria-label="Schließen">×</button><div class="egg-body"></div></div>

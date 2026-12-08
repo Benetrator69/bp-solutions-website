@@ -18,6 +18,8 @@ export function objectViewpoint({center, toward, distance, lift = 0}) {
 
 const smooth = t => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 // Buch gleitet heraus (pull, Meter) und dreht sich zum Betrachter (turn, Radiant): weicher Verlauf 0 bis 1.
+// Paket K: Lebenslauf und Leseliste: die Seite erscheint erst, wenn das Objekt im Raum herausgeglitten ist.
+export const SLIDE_DELAY_MS = 1000;
 export function bookPose(progress, {pull = 0.18, turn = 0.5} = {}) {
   const e = smooth(progress);
   return {pull: pull * e, turn: turn * e};

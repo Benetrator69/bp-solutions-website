@@ -138,13 +138,14 @@ export function createModes() {
 
 // W9: Raumtextur des linken Monitors (1280 × 720): Begrüßung, Hinweis, vier Fragen und die Eingabezeile über die ganze
 // Fläche verteilt. Vorher blieb rechts unten Platz für Haftnotizen frei, die es im Raum nicht mehr gibt.
+// Paket K: KI-Hinweis nach KI-VO Art. 50, kurz. Im HTML-Chat ist „Datenschutz“ ein Link, auf der Raumtextur reiner Text.
+export const CHAT_NOTICE = {text: 'KI-Antworten', link: 'Datenschutz'};
 const SUGGEST = CHAT_ANSWERS.filter(a => a.suggest).slice(0, 5).map(a => `> ${a.q}`);
 // W12: kleiner und dichter, wie ein Terminal (Schrift IBM Plex Mono, 0,6 em je Zeichen).
 export const CHAT_TEXTURE_LAYOUT = {x: 60, rows: [   // Reihenfolge und Größenfolge wie das HTML der Nahansicht (Befund H): Gruß, Hinweis, Eingabezeile, Vorschläge
   {kind: 'greet', y: 100, size: 60, text: 'Hi, ich bin Benedikt.'},
   {kind: 'greet2', y: 160, size: 38, text: 'Stelle mir eine Frage.'},
-  {kind: 'notice', y: 215, size: 24, text: 'Hier antwortet ein KI-Assistent (Claude) in meinem Namen.'},
-  {kind: 'notice', y: 249, size: 24, text: 'Er kann sich irren. Gib bitte keine persönlichen Daten ein.'},
+  {kind: 'notice', y: 215, size: 24, text: `${CHAT_NOTICE.text} · ${CHAT_NOTICE.link}`},
   {kind: 'prompt', y: 336, size: 34, text: 'C:\\BP-SOLUTIONS>'},
   ...SUGGEST.map((text, i) => ({kind: 'suggest', y: 410 + i * 60, size: 28, text})),
 ]};

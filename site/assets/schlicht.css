@@ -286,6 +286,11 @@ a:hover { text-decoration-thickness: 2px; }
 @media (min-width: 40em) { .cv-gruppen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .cv-gruppen h3 { font-size: 1.125rem; }
 .cv-kurz { display: grid; gap: var(--a2); }
+.lese-eintrag { padding-bottom: var(--a5); border-bottom: 1px solid var(--linie); }
+.lese-eintrag:last-child { border-bottom: 0; }
+.lese-eintrag h3 { margin-bottom: var(--a1); }
+.lese-autor { color: var(--text-leise); font-weight: 500; margin-bottom: var(--a2); }
+.lese-eintrag p:last-child { margin-bottom: 0; }
 .hinweis-klein { font-size: var(--gr-klein); color: var(--text-leise); margin-top: var(--a3); }
 .knopf[disabled]:hover { background: transparent; color: var(--text-leise); }
 

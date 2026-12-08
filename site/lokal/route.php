@@ -5,9 +5,9 @@ declare(strict_types=1);
 
 const SCHLICHT_GESPERRT = [
     '#^/\.#',                       // .env.php, .htaccess, .gitignore …
-    '#^/(storage|vendor|lokal|database|app)(/|$)#',
+    '#^/(storage|vendor|lokal|database|app|docs)(/|$)#',
     '#^/(composer\.(json|lock)|package\.json)$#',
-    '#\.(sql|sql\.gz|bak|md|log)$#i',
+    '#\.(sql|sql\.gz|bak|md|log|rtf)$#i',
     '#errorlog\.txt$#',
 ];
 

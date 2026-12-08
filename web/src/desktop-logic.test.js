@@ -17,11 +17,12 @@ test('vier Projekte in fester Reihenfolge, je Farbe aus der Palette, Zeichen und
   assert.equal(PROJECTS[0].status, 'Erhältlich');
 });
 
-test('Randsymbole: Lebenslauf und Kontakt zielen auf Register-IDs, schlichte Version ist ein Link', () => {
-  assert.deepEqual(SIDE_ITEMS.map(s => s.name), ['Lebenslauf', 'Kontakt', 'Schlichte Version']);
+test('Randsymbole: Lebenslauf und Kontakt zielen auf Register-IDs, schlichte Version ist ein Link, Projekte öffnet das Fenster', () => {
+  assert.deepEqual(SIDE_ITEMS.map(s => s.name), ['Lebenslauf', 'Kontakt', 'Schlichte Version', 'Projekte']);
   assert.equal(SIDE_ITEMS[0].thing, 'cv');
   assert.equal(SIDE_ITEMS[1].thing, 'contact');
   assert.equal(SIDE_ITEMS[2].link, 'simple');
+  assert.equal(SIDE_ITEMS[3].window, true);
 });
 
 test('Anordnung: Randsymbole liegen im Bild über der Leiste (Browserfenster: browser-logic.test.js)', () => {

@@ -158,7 +158,10 @@ def add_back_wall(ctx):
 
     # A soft light under the upper shelf; actual illumination is driven by browser time.
     box('bw_light_channel',(2.82+1.6*extra,.025,.012),(0,2.57,2.253),M['brass'],root)
-    box('bw_light_diffuser',(2.76+1.6*extra,.023,.005),(0,2.57,2.245),M['bar_glow'],root)
+    # C2: eigenes Material (tags aus, Staerke je Stimmung beim Backen); Kopie, damit Farbe und Exportstaerke wie bar_glow bleiben.
+    if 'strip_glow' not in M:
+        M['strip_glow']=M['bar_glow'].copy();M['strip_glow'].name='strip_glow'
+    box('bw_light_diffuser',(2.76+1.6*extra,.023,.005),(0,2.57,2.245),M['strip_glow'],root)
     if block_b:
         from back_wall_b import add_block_b
         add_block_b(ctx, root, k)

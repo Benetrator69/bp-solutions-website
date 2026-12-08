@@ -18,9 +18,21 @@ function chat_locked_update(string $path, callable $update): void
     fclose($handle);
 }
 
+/** Geheimes Zufallssalz je Tag (Datei im Limit-Ordner, wird nach einem Tag mit aufgeräumt). Ohne Salz wäre der Hash aus Datum und IP durchprobierbar. */
+function chat_daily_salt(string $dir, string $today): string
+{
+    $file = $dir . '/salt-' . $today . '.key';
+    if (!is_file($file)) {
+        $tmp = $file . '.' . bin2hex(random_bytes(4));
+        file_put_contents($tmp, bin2hex(random_bytes(32)));
+        rename($tmp, $file);
+    }
+    return (string) file_get_contents($file);
+}
+
 /**
  * Zählt eine Frage und meldet, ob ein Limit erreicht ist.
- * Die IP wird nur als Tages-Hash gespeichert; alte Dateien werden entfernt.
+ * Die IP wird nur als HMAC mit geheimem Tagessalz gespeichert; alte Dateien werden entfernt.
  *
  * @return 'visitor'|'day'|null
  */
@@ -31,7 +43,7 @@ function chat_limit_reached(array $config, string $ip): ?string
         throw new RuntimeException('Chat-Limit-Ordner nicht anlegbar');
     }
 
-    foreach (glob($dir . '/*.json') ?: [] as $file) {
+    foreach (array_merge(glob($dir . '/*.json') ?: [], glob($dir . '/salt-*.key') ?: []) as $file) {
         if (filemtime($file) < time() - 86400) {
             unlink($file);
         }
@@ -52,7 +64,7 @@ function chat_limit_reached(array $config, string $ip): ?string
         return $reached;
     }
 
-    $visitorFile = $dir . '/visitor-' . hash('sha256', $today . '|' . $ip) . '.json';
+    $visitorFile = $dir . '/visitor-' . hash_hmac('sha256', $ip, chat_daily_salt($dir, $today)) . '.json';
     chat_locked_update($visitorFile, static function (string $raw) use ($config, &$reached): string {
         $cutoff = time() - 600;
         $hits = array_values(array_filter(

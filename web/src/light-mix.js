@@ -1,14 +1,19 @@
 // Gewichte der gebackenen Stimmungen aus den Tageszeit-Werten von time.js (dieselben, die den Ausblick färben):
 // warmth = Morgen (vormittags) bzw. Abend (nachmittags), der Rest teilt sich nach daylight in Tag und Nacht. Stetig, weil
 // warmth und daylight stetig sind und warmth beim Umschalten um 12:30 bzw. Mitternacht praktisch 0 ist (< 1e-4).
-// L1: Morgen ist die vierte Stimmung (H5, Sonnenaufgang über den Alpen). Die Reihenfolge ist der Kanal im Shader.
-export const MOODS = ['day', 'dusk', 'night', 'dawn'];
+// L1: Morgen ist die vierte Stimmung (H5, Sonnenaufgang über den Alpen), Teil A: trüb die fünfte. Die Reihenfolge ist der Kanal im Shader.
+export const MOODS = ['day', 'dusk', 'night', 'dawn', 'trueb'];
 const MORNING_UNTIL = 12.5;          // wie ausblick.js (ausblickState): vor 12:30 ist Wärme Morgenrot
 const clamp01 = x => Math.min(1, Math.max(0, x));
-export function moodWeights({daylight, warmth, hour}) {
+// Teil A: Bei trübem Wetter (alles außer 'klar') geht das Tageslicht mit Sonnenflecken an 'trueb'; Morgen-/Abendrot
+// bleibt nur zu 30 %, der Rest der Wärme teilt sich nach daylight in trüb und Nacht. Bei 'klar' unverändert.
+const DULL_WARMTH = 0.3;
+export function moodWeights({daylight, warmth, hour}, kind = 'klar') {
   const warm = clamp01(warmth), d = clamp01(daylight);
   const morning = hour !== undefined && hour < MORNING_UNTIL;
-  return {day: (1 - warm) * d, dusk: morning ? 0 : warm, night: (1 - warm) * (1 - d), dawn: morning ? warm : 0};
+  if (kind === 'klar') return {day: (1 - warm) * d, dusk: morning ? 0 : warm, night: (1 - warm) * (1 - d), dawn: morning ? warm : 0, trueb: 0};
+  const glow = DULL_WARMTH * warm, rest = warm - glow;
+  return {day: 0, dusk: morning ? 0 : glow, night: (1 - warm) * (1 - d) + rest * (1 - d), dawn: morning ? glow : 0, trueb: (1 - warm) * d + rest * d};
 }
 // Die n Stimmungen mit dem größten Gewicht, größtes zuerst.
 export function topMoods(weights, n = 2) {

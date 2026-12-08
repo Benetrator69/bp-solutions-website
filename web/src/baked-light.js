@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {MOODS, moodWeights, startMoods, wantedMoods, renormalize} from './light-mix.js';
+import {withVersion} from './room-shape.js';
 
 // Vorberechnetes Licht aus Blender (bake_light.py), vier Stimmungen (L1: Morgen dazu), nach Uhrzeit gemischt. Standard seit W1.
 // Live-Licht nur mit ?licht=live oder ?flaechen=0 (alter Stand ohne Oberflächen, siehe surfaces.js).
@@ -41,25 +42,27 @@ export async function loadMetas(moods, urlFor, fetchFn = fetch) {
   return Object.fromEntries(entries);
 }
 
-// Gemeinsame Uniforms aller gebackenen Materialien: vier Lightmaps, je Stimmung Gewicht * PI * scale.
+// Gemeinsame Uniforms aller gebackenen Materialien: fünf Lightmaps, je Stimmung Gewicht * PI * scale.
 // Eine Lightmap, die (noch) nicht geladen ist, zeigt auf eine schwarze 1x1-Textur und hat Gewicht 0.
 const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
 // Platzhalter in material.lightMap: schaltet USE_LIGHTMAP ein und legt vLightMapUv auf die zweite UV-Ebene (channel 1).
 const lightMapSlot = black.clone(); lightMapSlot.channel = 1; lightMapSlot.needsUpdate = true;
-const shared = {bakedMap0: {value: black}, bakedMap1: {value: black}, bakedMap2: {value: black}, bakedMap3: {value: black}, bakedWeights: {value: new THREE.Vector4()}, bakedKnees: {value: new THREE.Vector4()}};
+const shared = {bakedMap0: {value: black}, bakedMap1: {value: black}, bakedMap2: {value: black}, bakedMap3: {value: black}, bakedMap4: {value: black},
+  bakedWeights: {value: new THREE.Vector4()}, bakedKnees: {value: new THREE.Vector4()}, bakedWeight4: {value: 0}, bakedKnee4: {value: 0}};
 const movingShared = {movingAmbient: {value: new THREE.Color()}};
 
 function bakedShader(shader) {
   Object.assign(shader.uniforms, shared);
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <lightmap_pars_fragment>', '#include <lightmap_pars_fragment>\nuniform sampler2D bakedMap0, bakedMap1, bakedMap2, bakedMap3;\nuniform vec4 bakedWeights, bakedKnees;\n'
+    .replace('#include <lightmap_pars_fragment>', '#include <lightmap_pars_fragment>\nuniform sampler2D bakedMap0, bakedMap1, bakedMap2, bakedMap3, bakedMap4;\nuniform vec4 bakedWeights, bakedKnees;\nuniform float bakedWeight4, bakedKnee4;\n'
       + 'vec3 bakedDecode( vec3 t, float k ) { return k > 0.0 ? k * t / max( vec3( 1.0 ) - t, vec3( 1.0 / 255.0 ) ) : t; }')
     .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
 #ifdef USE_LIGHTMAP
   irradiance += bakedDecode( texture2D( bakedMap0, vLightMapUv ).rgb, bakedKnees.x ) * bakedWeights.x
     + bakedDecode( texture2D( bakedMap1, vLightMapUv ).rgb, bakedKnees.y ) * bakedWeights.y
     + bakedDecode( texture2D( bakedMap2, vLightMapUv ).rgb, bakedKnees.z ) * bakedWeights.z
-    + bakedDecode( texture2D( bakedMap3, vLightMapUv ).rgb, bakedKnees.w ) * bakedWeights.w;
+    + bakedDecode( texture2D( bakedMap3, vLightMapUv ).rgb, bakedKnees.w ) * bakedWeights.w
+    + bakedDecode( texture2D( bakedMap4, vLightMapUv ).rgb, bakedKnee4 ) * bakedWeight4;
 #endif`)
     // Direkte Lichter (nur das Glanzlicht) liefern hier nur Glanz: ihr diffuser Anteil steckt schon in der Lightmap.
     .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse = vec3( 0.0 );');
@@ -72,11 +75,11 @@ function movingShader(shader) {
 }
 
 export async function createBakedLight(model, scene, base = import.meta.env.BASE_URL, prefix = 'lightmap_', onTexture = () => {}, onExpected = () => {}) {
-  const metas = await loadMetas(MOODS, m => `${base}${prefix}${m}.json`);
-  shared.bakedKnees.value.set(...MOODS.map(m => bakedKnee(metas[m])));
+  const metas = await loadMetas(MOODS, m => withVersion(`${base}${prefix}${m}.json`));
+  shared.bakedKnees.value.set(...MOODS.slice(0, 4).map(m => bakedKnee(metas[m]))); shared.bakedKnee4.value = bakedKnee(metas.trueb);
   const textures = new Map(), pending = new Map();
   const load = mood => {
-    if (!pending.has(mood)) pending.set(mood, new THREE.TextureLoader().loadAsync(`${base}${metas[mood].image}`).then(map => {
+    if (!pending.has(mood)) pending.set(mood, new THREE.TextureLoader().loadAsync(withVersion(`${base}${metas[mood].image}`)).then(map => {
       map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.channel = 1;
       textures.set(mood, map); shared[`bakedMap${MOODS.indexOf(mood)}`].value = map; onTexture(mood); return map;
     }));
@@ -91,7 +94,7 @@ export async function createBakedLight(model, scene, base = import.meta.env.BASE
   const lit = new Set();
   for (const o of baked) {
     const m = o.material;
-    if (!lit.has(m)) { m.lightMap = lightMapSlot; m.lightMapIntensity = 0; m.onBeforeCompile = bakedShader; m.customProgramCacheKey = () => 'baked5'; m.needsUpdate = true; lit.add(m); }
+    if (!lit.has(m)) { m.lightMap = lightMapSlot; m.lightMapIntensity = 0; m.onBeforeCompile = bakedShader; m.customProgramCacheKey = () => 'baked6'; m.needsUpdate = true; lit.add(m); }
     o.castShadow = o.receiveShadow = false;
   }
   // Ein Objekt ohne zweite UV-Ebene darf kein Material mit Lightmap teilen (es läse sonst UV 0,0).
@@ -111,13 +114,14 @@ export async function createBakedLight(model, scene, base = import.meta.env.BASE
 
   // Ein Richtungslicht ohne Schatten nur für Glanz (diffuser Anteil wird in den gebackenen Materialien verworfen).
   const gloss = new THREE.DirectionalLight(0xffffff, 0); gloss.castShadow = false; scene.add(gloss, gloss.target);
-  let current = {weights: {day: 1, dusk: 0, night: 0, dawn: 0}, exposure: 1};
+  let current = {weights: {day: 1, dusk: 0, night: 0, dawn: 0, trueb: 0}, exposure: 1};
 
-  function update(state) {
-    const target = moodWeights(state);
+  function update(state, kind = 'klar') {
+    const target = moodWeights(state, kind);
     for (const m of wantedMoods(target)) if (!pending.has(m)) load(m);   // weitere Stimmungen erst bei Bedarf
     const w = renormalize(target, new Set(textures.keys()));
-    shared.bakedWeights.value.set(...MOODS.map(m => (w[m] ? w[m] * lightMapIntensity(metas[m].scale) : 0)));
+    const lw = MOODS.map(m => (w[m] ? w[m] * lightMapIntensity(metas[m].scale) : 0));
+    shared.bakedWeights.value.set(lw[0], lw[1], lw[2], lw[3]); shared.bakedWeight4.value = lw[4];
     let exposure = 0; const ambient = new THREE.Color(0, 0, 0), dir = new THREE.Vector3(), color = new THREE.Color(0, 0, 0);
     for (const m of MOODS) {
       const meta = metas[m];
@@ -127,17 +131,18 @@ export async function createBakedLight(model, scene, base = import.meta.env.BASE
       dir.addScaledVector(new THREE.Vector3(...blenderToThree(meta.sun_dir)).normalize(), w[m]);
       color.add(new THREE.Color(...meta.sun_color).multiplyScalar(w[m]));
     }
+    if (target.trueb > 0 && !textures.has('trueb')) exposure *= 0.85;   // Spec: Tag mit −15 %, solange trüb lädt
     movingShared.movingAmbient.value.copy(ambient);
     gloss.position.copy(dir.lengthSq() > 1e-6 ? dir.normalize().negate() : new THREE.Vector3(0, 1, 0)).multiplyScalar(10);
     const level = (ambient.r + ambient.g + ambient.b) / 3;
     gloss.color.copy(color); gloss.intensity = GLOSS * level / Math.max(1e-3, (color.r + color.g + color.b) / 3);
-    current = {weights: w, exposure};
+    current = {weights: w, exposure, level};
     return current;
   }
 
   return {
     metas, update, gloss, info: () => ({...current, loaded: [...textures.keys()], bakedMeshes: baked.length, unbakedMeshes: unbaked.length, moving}),
     // L1: Beim Start nur die Lightmaps laden, die zur Uhrzeit sichtbar mitzählen (13 Uhr: nur Tag), Rest bei Bedarf.
-    async start(state) { const first = startMoods(moodWeights(state)); onExpected(first.length); await Promise.all(first.map(load)); return update(state); },
+    async start(state, kind = 'klar') { const first = startMoods(moodWeights(state, kind)); onExpected(first.length); await Promise.all(first.map(load)); return update(state, kind); },
   };
 }

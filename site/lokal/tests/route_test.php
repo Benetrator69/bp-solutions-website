@@ -33,6 +33,9 @@ expect('storage gesperrt', schlicht_route('/storage/a.txt', $root), ['notfound',
 expect('vendor gesperrt', schlicht_route('/vendor/x/y.php', $root), ['notfound', '']);
 expect('SQL gesperrt', schlicht_route('/database/seed.sql', $root), ['notfound', '']);
 expect('app gesperrt', schlicht_route('/app/texte.php', $root), ['notfound', '']);
+expect('docs gesperrt (wie .htaccess)', schlicht_route('/docs/upload/aufbau.md', $root), ['notfound', '']);
+expect('.rtf gesperrt (wie .htaccess)', schlicht_route('/notiz.rtf', $root), ['notfound', '']);
+expect('.claude gesperrt (wie .htaccess)', schlicht_route('/.claude/launch.json', $root), ['notfound', '']);
 expect('lokal gesperrt', schlicht_route('/lokal/router.php', $root), ['notfound', '']);
 expect('composer gesperrt', schlicht_route('/composer.json', $root), ['notfound', '']);
 expect('package.json gesperrt', schlicht_route('/package.json', $root), ['notfound', '']);

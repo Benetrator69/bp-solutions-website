@@ -18,6 +18,7 @@ export const SIDE_ITEMS = [
   {id: 'cv', name: 'Lebenslauf', kind: 'ordner', thing: 'cv'},
   {id: 'contact', name: 'Kontakt', kind: 'notiz', thing: 'contact'},
   {id: 'simple', name: 'Schlichte Version', kind: 'blatt', link: 'simple'},
+  {id: 'projects', name: 'Projekte', kind: 'ordner', window: true},   // Paket K: öffnet das Browserfenster wieder
 ];
 
 // W10: Das Fenster „Projekte“ ist durch das Browserfenster ersetzt (browser-logic.js: BROWSER_LAYOUT).

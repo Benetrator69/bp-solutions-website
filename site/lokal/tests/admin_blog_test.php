@@ -112,8 +112,23 @@ $daten = json_decode($json, true);
 pruefe('API: Verweis mit externer Adresse, Artikel ohne Rohtext', $s === 200 && in_array('https://www.linkedin.com/posts/beispiel', array_column($daten['posts'] ?? [], 'url'), true)
     && !str_contains($json, '"body"'));
 
-// 5. Entwurf und Löschen
 $id = (int) db_fetch_one('SELECT id FROM posts WHERE slug = "admintest-angriff"')['id'];
+// 6. On- und offline direkt aus der Liste
+$stand = static fn (): string => (string) db_fetch_one('SELECT status FROM posts WHERE id = :id', ['id' => $id])['status'];
+[$s] = $admin->hole('/admin/blog/', ['action' => 'status', 'id' => $id, 'status' => 'draft']);
+pruefe('Status ohne CSRF: 403, bleibt veröffentlicht', $s === 403 && $stand() === 'published');
+[$s, $html] = $admin->hole('/admin/blog/');
+pruefe('Liste: Knopf „Offline nehmen“ bei Veröffentlichtem', str_contains($html, '>Offline nehmen</button>'));
+$admin->hole('/admin/blog/', ['action' => 'status', 'id' => $id, 'status' => 'draft', 'csrf_token' => $admin->csrf('/admin/blog/')]);
+[$sa] = $gast->hole('/blog/admintest-angriff/');
+pruefe('offline genommen: Entwurf, Artikelseite 404', $stand() === 'draft' && $sa === 404, $stand() . " $sa");
+[, $html] = $admin->hole('/admin/blog/');
+pruefe('Liste: Knopf „Online stellen“ bei Entwurf', str_contains($html, '>Online stellen</button>'));
+$admin->hole('/admin/blog/', ['action' => 'status', 'id' => $id, 'status' => 'published', 'csrf_token' => $admin->csrf('/admin/blog/')]);
+[$sa] = $gast->hole('/blog/admintest-angriff/');
+pruefe('online gestellt: Artikelseite wieder da, Text unverändert', $stand() === 'published' && $sa === 200 && str_contains((string) db_fetch_one('SELECT body FROM posts WHERE id = :id', ['id' => $id])['body'], '## Abschnitt'));
+
+// 5. Entwurf und Löschen
 [$s] = $admin->hole('/admin/blog/', ['action' => 'delete', 'id' => $id]);
 pruefe('Löschen ohne CSRF: 403', $s === 403 && db_fetch_one('SELECT id FROM posts WHERE id = :id', ['id' => $id]) !== null);
 [$s] = $editor->hole('/admin/blog/', ['action' => 'delete', 'id' => $id, 'csrf_token' => $editor->csrf('/admin/login.php')]);

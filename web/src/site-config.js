@@ -37,3 +37,9 @@ export const CV_PDF_URL = 'lebenslauf.pdf';
 // LFC_TIP_ORIGINS bleibt leer (eine andere Herkunft wäre nur mit https und ausdrücklichem Eintrag erlaubt).
 export const LFC_TIP_ENDPOINT = 'api/public/tips/';
 export const LFC_TIP_ORIGINS = [];
+
+
+// W6 Leseliste: Endpunkt auf der eigenen Seite (site/api/public/leseliste/), Einträge aus dem Admin „Leseliste“.
+export const READING_ENDPOINT = 'api/public/leseliste/';
+// Teil E: Tab „Beiträge“ am rechten Monitor (Einträge aus dem Admin „Blog“).
+export const POSTS_ENDPOINT = 'api/public/posts/';

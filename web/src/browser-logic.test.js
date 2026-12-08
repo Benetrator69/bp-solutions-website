@@ -12,11 +12,11 @@ const DEMOS = {
 };
 
 test('W13: drei Tabs für die Web-Apps; FitWake (nur iPhone-App) nicht im Browser', () => {
-  assert.deepEqual(BROWSER_TABS.map(t => t.id), ['marie', 'stunden', 'lernapp']);
-  assert.deepEqual(BROWSER_TABS.map(t => t.name), ['Marie', 'Stundenaufzeichnung', 'LernApp']);
+  assert.deepEqual(BROWSER_TABS.map(t => t.id), ['beats', 'posts', 'marie', 'stunden', 'lernapp']);
+  assert.deepEqual(BROWSER_TABS.map(t => t.name), ['LoFi', 'Beiträge', 'Marie', 'Stundenaufzeichnung', 'LernApp']);
   assert.ok(!BROWSER_TABS.some(t => t.id === 'fitwake'));
   assert.ok(PROJECTS.some(p => p.id === 'fitwake'), 'FitWake bleibt ein Projekt (Handy)');
-  for (const t of BROWSER_TABS) assert.equal(t.summary, appSummary(PROJECTS.find(p => p.id === t.id)));
+  for (const t of BROWSER_TABS.slice(2)) assert.equal(t.summary, appSummary(PROJECTS.find(p => p.id === t.id)));
 });
 
 test('Kurztext: die ersten zwei Sätze der Projekttexte', () => {
@@ -65,23 +65,55 @@ test('Einpassen: Seite in Desktopbreite, per Skalierung in die Fläche; nie verg
 
 test('Zustand: Marie aktiv; Wählen merkt sich den Tab (nur im Speicher); unbekannte IDs ändern nichts', () => {
   const s = initialBrowser();
-  assert.equal(s.active, 'marie');
+  assert.equal(s.active, 'beats');
   assert.equal(browserStep(s, {type: 'select', id: 'lernapp'}).active, 'lernapp');
   assert.equal(browserStep(s, {type: 'select', id: 'gibtsnicht'}), s);
   assert.equal(browserStep(s, {type: 'select', id: 'fitwake'}), s, 'kein Tab für FitWake');
   assert.equal(browserStep({active: 'lernapp'}, {type: 'select', id: 'lernapp'}).active, 'lernapp');
 });
 
-test('Anordnung: Browserfenster auf dem Desktop, Rand frei, Tabs und Inhalt im Fenster, Leiste frei', () => {
+test('Anordnung: Browserfenster maximiert über der Leiste, Tabs und Inhalt im Fenster', () => {
   const screen = {x: 0, y: 0, w: LAYOUT.w, h: LAYOUT.h - LAYOUT.bar};
   const B = BROWSER_LAYOUT;
   assert.ok(inside(B.window, screen));
-  assert.ok(B.window.x >= 20 && B.window.y >= 20 && B.window.x + B.window.w <= LAYOUT.w - 20, 'Hintergrund am Rand sichtbar');
-  for (const s of LAYOUT.side) assert.ok(s.x + s.w <= B.window.x, 'Randsymbole links frei');
-  assert.equal(B.tabs.length, 3);
+  assert.deepEqual(B.window, screen, 'maximiert: ganze Fläche über der Leiste');
+  assert.equal(B.tabs.length, 5);
   for (const t of B.tabs) assert.ok(inside(t, B.window));
   for (let i = 1; i < B.tabs.length; i++) assert.ok(B.tabs[i].x >= B.tabs[i - 1].x + B.tabs[i - 1].w, 'Tabs überlappen nicht');
   assert.ok(inside(B.address, B.window));
   assert.ok(inside(B.content, B.window));
   assert.ok(B.address.y >= B.tabs[0].y + B.tabs[0].h && B.content.y >= B.address.y + B.address.h);
+});
+
+test('Paket K: Fenster startet offen; × schließt; Projekt oder Tab öffnet wieder maximiert', () => {
+  let s = initialBrowser();
+  assert.deepEqual(s, {active: 'beats', open: true});
+  s = browserStep(s, {type: 'close'});
+  assert.equal(s.open, false);
+  assert.equal(browserStep(s, {type: 'close'}), s, 'zweites × ändert nichts');
+  assert.deepEqual(browserStep(s, {type: 'open'}), {active: 'beats', open: true});
+  assert.deepEqual(browserStep(s, {type: 'select', id: 'lernapp'}), {active: 'lernapp', open: true});
+  assert.equal(browserStep(s, {type: 'select', id: 'beats'}).open, true, 'gleicher Tab öffnet auch');
+  const offen = initialBrowser();
+  assert.equal(browserStep(offen, {type: 'open'}), offen);
+});
+
+test('Teil B: „Projekte“ öffnet mit Marie, wenn LoFi aktiv ist; sonst den letzten App-Tab', () => {
+  const zu = browserStep(initialBrowser(), {type: 'close'});
+  assert.deepEqual(browserStep(zu, {type: 'projects'}), {active: 'marie', open: true});
+  const lern = browserStep(browserStep(initialBrowser(), {type: 'select', id: 'lernapp'}), {type: 'close'});
+  assert.deepEqual(browserStep(lern, {type: 'projects'}), {active: 'lernapp', open: true});
+  const offen = browserStep(initialBrowser(), {type: 'select', id: 'stunden'});
+  assert.equal(browserStep(offen, {type: 'projects'}), offen);
+  // Fenster offen + LoFi aktiv: Wechsel zu Marie bei offenem Fenster (screen-desktop.step() muss dann laden)
+  assert.deepEqual(browserStep({active: 'beats', open: true}, {type: 'projects'}), {active: 'marie', open: true});
+  const P = BROWSER_LAYOUT.player;
+  assert.ok(inside(P, BROWSER_LAYOUT.window) && P.y === BROWSER_LAYOUT.address.y && P.y + P.h === BROWSER_LAYOUT.content.y + BROWSER_LAYOUT.content.h);
+  assert.ok(BROWSER_LAYOUT.tabs.at(-1).x + BROWSER_LAYOUT.tabs.at(-1).w <= BROWSER_LAYOUT.close.x, 'fünf Tabs vor dem ×');
+});
+
+test('Tab „Beiträge“: Adresse zeigt den Blog, „Projekte“ springt von dort zur ersten App', () => {
+  assert.equal(addressText('posts', {}, 'https://www.bp-solutions.at/'), 'www.bp-solutions.at/blog');
+  const s = browserStep(browserStep(initialBrowser(), {type: 'select', id: 'posts'}), {type: 'projects'});
+  assert.equal(s.active, 'marie');
 });

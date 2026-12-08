@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import {NOISE_GLSL} from './landscape-noise.js';
 import {achenseeFragmentShader} from './landscape-achensee.js';
+import {WEATHER_LEVELS, blendLevels} from './weather.js';
 import {ausblickMode, ausblickState, advanceTime} from './ausblick.js';
+import {photoFragmentShader} from './landscape-photo.js';
+import {CROPS, FOV_H, HORIZON_V, fovV, photoFiles, parallaxShift, PARALLAX_REF, shoreUniforms, effectsFor} from './aussicht-photo.js';
 
 // Ausblick aus den Fenstern: gemalter Himmel, links Bergsee, rechts Alpenpanorama.
+// Standard (Teil A): Foto auf der Kuppel (landscape-photo.js); ?ausblick=shader gerechnet, ?ausblick=alt alt.
 // Alles entsteht im Shader auf einer Kugel um die Kamera, damit die Ferne ohne Kanten und ohne Texturdateien auskommt.
 const vertexShader = /* glsl */`
 varying vec3 vDir;
@@ -192,33 +196,97 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-export function createLandscape(scene, model, camera) {
+// opts: season, kind, wind (weather.js), small (kleines/schwaches Gerät: 1024er Bilder, halbe Parallaxe), kulisse (seewelt/regel.js:
+// die 3D-Kulisse löst die Kuppel bald ab, also keine 2048er nachladen), base (BASE_URL),
+// onExpected(n)/onLoaded() für den Ladebalken. ready löst nach dem Laden auf ('foto', bei Fehler 'achensee', sonst der Modus).
+export function createLandscape(scene, model, camera, {season = 'sommer', kind = 'klar', wind = 1, small = false, kulisse = false, base = '/', onExpected = () => {}, onLoaded = () => {}} = {}) {
   model.traverse(o => { if (/^(alps|lake|pine|shore|valley|star|peninsula)/.test(o.name)) o.visible = false; });
-  // Designprobe I: ?ausblick=achensee malt ein gemeinsames Panorama für beide Fenster, sonst bleibt der bisherige Ausblick.
-  const achensee = ausblickMode() === 'achensee';
+  const mode = ausblickMode();
   const uniforms = { uDay: { value: 1 }, uWarm: { value: 0 }, uTime: { value: 0 },
-    uDawn: { value: 0 }, uDusk: { value: 0 }, uSunAz: { value: 0 }, uSunH: { value: 0 } };
-  const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(150, 48, 32),
-    new THREE.ShaderMaterial({ vertexShader, fragmentShader: achensee ? achenseeFragmentShader : fragmentShader, uniforms,
-      side: THREE.BackSide, depthWrite: false, toneMapped: false }),
-  );
-  dome.frustumCulled = false; dome.renderOrder = -1; dome.name = 'landscape_dome';
+    uDawn: { value: 0 }, uDusk: { value: 0 }, uSunAz: { value: 0 }, uSunH: { value: 0 }, uLamps: { value: 0 }, uCloud: { value: 0 }, uRain: { value: 0 }, uSnow: { value: 0 }, uFog: { value: 0 },
+    uWaves: { value: 0 }, uWind: { value: wind }, uAnimate: { value: 1 },
+    uPhotoL: { value: null }, uPhotoR: { value: null }, uDepthL: { value: null }, uDepthR: { value: null },
+    uShiftL: { value: new THREE.Vector2() }, uShiftR: { value: new THREE.Vector2() },
+    uFovH: { value: FOV_H }, uFovVL: { value: fovV('links') }, uFovVR: { value: fovV('rechts') }, uHorizon: { value: HORIZON_V },
+    uAzL: { value: CROPS.links.azC }, uAzR: { value: CROPS.rechts.azC },
+    uShore: { value: shoreUniforms().map(([u, v, s]) => new THREE.Vector3(u, v, s)) } };
+  const shaderFor = m => (m === 'foto' ? photoFragmentShader : m === 'achensee' ? achenseeFragmentShader : fragmentShader);
+  // Glitzern, Regenringe und hinterste Niederschlagsschicht nur auf kräftigen Geräten: auf small gar nicht erst übersetzt (effectsFor)
+  const fx = effectsFor({small, reduced: false});
+  const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader: shaderFor(mode), uniforms,
+    defines: { WATER_DETAIL: fx.rings || fx.glitter ? 1 : 0, PRECIP_LAYERS: fx.precipLayers },
+    side: THREE.BackSide, depthWrite: false, toneMapped: false });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 32), material);
+  // Nach allen undurchsichtigen Teilen (renderOrder 0), mit Tiefentest: verdeckte Pixel rechnen den Shader nicht. Undurchsichtig, damit
+  // three.js die Kuppel in der undurchsichtigen Liste lässt und Glas (transparente Liste) wie bisher danach darüber legt.
+  dome.frustumCulled = false; dome.renderOrder = 1; dome.name = 'landscape_dome';
   scene.add(dome);
+  let active = mode;
+  // Wetter: Wechsel (z. B. um Mitternacht) blendet in BLEND_S Sekunden über; nur Foto-Modus zeigt Wetter.
+  const BLEND_S = 10;
+  let from = WEATHER_LEVELS[kind], to = from, blendStart = -Infinity, levels = from, lastState = null;
+  const applyLevels = () => {
+    const on = active === 'foto';
+    uniforms.uCloud.value = on ? levels.cloud : 0; uniforms.uRain.value = on ? levels.rain : 0;
+    uniforms.uSnow.value = on ? levels.snow : 0; uniforms.uFog.value = on ? levels.fog : 0;
+    uniforms.uWaves.value = on ? levels.waves : 0;
+  };
+  const ref = PARALLAX_REF;
+  // Fotos als Rohwerte (NoColorSpace): der Kuppel-Shader gibt Farben ohne Umrechnung aus, wie die gerechnete Landschaft.
+  // Ladegröße (A2, gemalt: 2048er ≈ 0,2–0,26 MB, 1024er ≈ 0,1 MB je Bild): Zum Start immer die 1024er laden;
+  // auf großen Bildschirmen danach die 2048er im Hintergrund nachladen und austauschen. Fehler beim Nachladen: 1024er bleiben.
+  const ready = mode !== 'foto' ? Promise.resolve(mode) : (async () => {
+    const files = photoFiles(season, true, base), loader = new THREE.TextureLoader();
+    onExpected(4);
+    const load = async url => { const t = await loader.loadAsync(url); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
+    const get = async url => { const t = await load(url); onLoaded(); return t; };
+    try {
+      const [l, r, dl, dr] = await Promise.all([files.links, files.rechts, files.tiefeLinks, files.tiefeRechts].map(get));
+      uniforms.uPhotoL.value = l; uniforms.uPhotoR.value = r; uniforms.uDepthL.value = dl; uniforms.uDepthR.value = dr;
+      // shortcut: schlägt die Kulisse fehl, bleiben die 1024er; erst nachladen, wenn das häufiger vorkommt
+      if (!small && !kulisse) {
+        const big = photoFiles(season, false, base);
+        Promise.all([load(big.links), load(big.rechts)]).then(([bl, br]) => {
+          uniforms.uPhotoL.value = bl; uniforms.uPhotoR.value = br; l.dispose(); r.dispose();
+        }).catch(error => { if (import.meta.env?.DEV) console.warn('2048er Ausblick nicht nachgeladen, 1024er bleiben', error); });
+      }
+      applyLevels();
+      return 'foto';
+    } catch (error) {
+      if (import.meta.env?.DEV) console.warn('Foto-Ausblick nicht geladen, gerechnete Landschaft stattdessen', error);
+      material.fragmentShader = achenseeFragmentShader; material.needsUpdate = true; active = 'achensee';
+      return 'achensee';
+    }
+  })();
   const started = performance.now();
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let last = started;
   return {
+    ready, uniforms, active: () => active,
     setTime(state) {
-      uniforms.uDay.value = state.daylight; uniforms.uWarm.value = state.warmth;
-      if (achensee) { const a = ausblickState(state); uniforms.uDawn.value = a.dawn; uniforms.uDusk.value = a.dusk; uniforms.uSunAz.value = a.sunAz; uniforms.uSunH.value = a.sunH; }
+      const warm = active === 'foto' ? levels.warm : 1;
+      uniforms.uDay.value = state.daylight; uniforms.uWarm.value = state.warmth * warm; uniforms.uLamps.value = state.lamps;
+      if (mode) { const a = ausblickState(state); uniforms.uDawn.value = a.dawn * warm; uniforms.uDusk.value = a.dusk * warm; uniforms.uSunAz.value = a.sunAz; uniforms.uSunH.value = a.sunH; }
+      lastState = state;
+    },
+    setWeather(next) {
+      if (WEATHER_LEVELS[next] === to) return;
+      from = levels; to = WEATHER_LEVELS[next]; blendStart = performance.now();
     },
     tick() {
       dome.position.copy(camera.position);
-      if (!achensee) { uniforms.uTime.value = (performance.now() - started) / 1000; return; }
-      // Achensee: Bewegungsuhr steht bei prefers-reduced-motion still
+      if (!mode) { uniforms.uTime.value = (performance.now() - started) / 1000; return; }
+      // Bewegungsuhr steht bei prefers-reduced-motion still
       const now = performance.now();
       uniforms.uTime.value = advanceTime(uniforms.uTime.value, (now - last) / 1000, reduceMotion.matches); last = now;
+      uniforms.uAnimate.value = effectsFor({small, reduced: reduceMotion.matches}).animate ? 1 : 0;
+      levels = blendLevels(from, to, (now - blendStart) / 1000 / BLEND_S);
+      applyLevels();
+      if (lastState && now - blendStart < BLEND_S * 1000 + 100) this.setTime(lastState);   // nur während des Überblendens
+      if (active === 'foto') {
+        const sl = parallaxShift(camera.position, ref, 'links', {small}), sr = parallaxShift(camera.position, ref, 'rechts', {small});
+        uniforms.uShiftL.value.set(sl.du, sl.dv); uniforms.uShiftR.value.set(sr.du, sr.dv);
+      }
     },
   };
 }

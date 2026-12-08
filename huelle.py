@@ -45,7 +45,7 @@ DOOR_X = 0.22                    # Tuermitte, leicht nach rechts versetzt
 # R4: Links unten liegt der grosse Titel (bis x ~ 585 px bei 1280 x 800, y 575..650), rechts unten die Ansichtsleiste
 # (ab y ~ 715). Ball rechts neben dem Stuhl vor dem rechten Tischbein (Bild ~ 765/630), Schuhe unter dem Schreibtisch
 # links der Mitte (Bild ~ 615/606); beide ueber bzw. neben diesen Zonen und nicht im Laufweg vor dem Tisch.
-FOOTBALL = (0.58, 1.86)
+FOOTBALL = (0.48, 1.86)          # C1: 10 cm weiter vom rechten Tischfuss (vorher 4 cm Luft, sah schraeg von vorn aus wie hineingesteckt)
 SHOES = (-0.14, 2.42)            # R4: unter dem Schreibtisch (R2: links vor dem Regal, dort unter dem Titel)
 SHOES_YAW = 17.0                 # Grad
 
@@ -262,6 +262,205 @@ def door(ctx):
     return leaf
 
 
+# ───────────── 3b. C1: Garderobe und Wandleuchte an der Vorderwand ─────────────
+# Vom Raum aus gesehen liegt rechts neben der Tuer Blender -x (Scharnierseite), links +x. Bekleidung der Tuer x -0,315..0,755;
+# beide Dinge halten >= 0,3 m Abstand (Garderobe bis x -0,85, Leuchte ab x 1,15). Das Blatt schwenkt in den Flur (-y).
+RACK_X, RACK_W, RACK_TOP = -1.25, 0.62, 1.70
+HOOK_DX = (-0.24, 0.0, 0.24)          # Jacke am aeusseren Haken, mittlerer frei, Tasche am tuernahen
+SCONCE_X, SCONCE_Z = 1.25, 1.80        # Schirmmitte
+# Jacke (haengt am Kragen): t = Meter unter der Oberkante, halbe Breite, Abstand Ruecken und Vorderseite von der Wand
+JACKET_KEYS = ((0.00, .050, .035, .095), (0.04, .080, .030, .105), (0.10, .135, .018, .115), (0.17, .185, .008, .122),
+               (0.25, .205, .005, .125), (0.35, .210, .004, .125), (0.55, .208, .004, .115), (0.74, .215, .004, .104))
+# Aermel (x zur Mitte, Abstand von der Wand, t, Radius): haengen seitlich und etwas vor dem Koerper
+JACKET_SLEEVE = ((0.130, .068, 0.14, .030), (0.165, .085, 0.20, .045), (0.190, .100, 0.30, .050), (0.198, .108, 0.44, .050),
+                 (0.196, .110, 0.58, .047), (0.190, .108, 0.665, .045))
+JACKET_P = 3.0                          # Querschnitt als Superellipse: flacher Ruecken an der Wand, runde Kanten
+
+
+def _lerp_keys(keys, t):
+    """Werte zwischen den Stuetzstellen als Catmull-Rom-Kurve (ohne Knicke im Umriss)."""
+    t = min(max(t, keys[0][0]), keys[-1][0])
+    i = next(i for i in range(len(keys) - 1) if t <= keys[i + 1][0])
+    f = (t - keys[i][0]) / (keys[i + 1][0] - keys[i][0])
+    p0, p1, p2, p3 = (keys[min(max(j, 0), len(keys) - 1)][1:] for j in (i - 1, i, i + 1, i + 2))
+    return [0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f ** 3)
+            for a, b, c, d in zip(p0, p1, p2, p3)]
+
+
+def _sgnpow(v, e):
+    return math.copysign(abs(v) ** e, v)
+
+
+def _frames(pts):
+    """Tangenten und mitgefuehrte Normalen entlang eines Polygonzugs (ohne Verdrehen)."""
+    tang = [(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(len(pts))]
+    n = tang[0].orthogonal().normalized()
+    out = []
+    for t in tang:
+        n = (n - t * n.dot(t)).normalized()
+        out.append((t, n, t.cross(n)))
+    return out
+
+
+def _tube(bm, pts, radii, n=10):
+    secs = [[p + r * (math.cos(2 * math.pi * k / n) * nn + math.sin(2 * math.pi * k / n) * b) for k in range(n)]
+            for p, r, (t, nn, b) in zip(pts, radii, _frames(pts))]
+    _loft(bm, secs)
+
+
+def _ribbon(bm, pts, wdirs, widths, thick):
+    """Flaches Band (Riemen) entlang pts; wdirs = Richtung der Breite je Punkt, widths = Breite je Punkt."""
+    secs = []
+    for p, w, width, (t, _, _) in zip(pts, wdirs, widths, _frames(pts)):
+        w = (w - t * w.dot(t)).normalized()
+        k = t.cross(w)
+        secs.append([p + w * sw * width / 2 + k * sk * thick / 2 for sw, sk in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    _loft(bm, secs)
+
+
+def _fold(t, x):
+    """Senkrechte Falten vorn, zum Saum hin tiefer (ab der Brust)."""
+    return 0.005 * min(1.0, max(0.0, (t - 0.2) / 0.5)) * math.sin(2 * math.pi * x / 0.11)
+
+
+def _jacket_front(t, x):
+    """Abstand der Jackenvorderseite von der Wand bei t (unter der Oberkante) und x (zur Mitte)."""
+    hw, db, df = _lerp_keys(JACKET_KEYS, t)
+    c2 = min(1.0, abs(x) / hw) ** JACKET_P
+    return (db + df) / 2 + (df - db) / 2 * (1 - c2) ** (1 / JACKET_P) + _fold(t, x) * (1 - min(1.0, abs(x) / hw) ** JACKET_P)
+
+
+def coat_rack(ctx):
+    """Hakenleiste 'coat_rack' (Holz, drei Messinghaken) mit Jacke 'coat_jacket' und Umhaengetasche 'coat_bag'. Alles sind
+    Kinder der Leiste (Leiste mit Einheitsmatrix), damit das Hindernis 'coat_rack' im Browser Jacke und Tasche mit umfasst."""
+    M, mat, box, cyl = ctx['M'], ctx['mat'], ctx['box'], ctx['cyl']
+    w0 = ctx['FRONT_Y']                                       # Innenflaeche der Vorderwand; der Raum liegt bei y > w0
+    wool = mat('coat_wool', (0.055, 0.10, 0.075), 0.95)
+    trim = mat('coat_trim', (0.03, 0.055, 0.04), 0.9)
+    leather = mat('coat_leather', (0.25, 0.10, 0.04), 0.55)
+
+    def W(x, d, z):
+        return Vector((x, w0 + d, z))
+
+    bm = bmesh.new()
+    _cube(bm, (RACK_X - RACK_W / 2, w0, RACK_TOP - 0.09), (RACK_X + RACK_W / 2, w0 + 0.022, RACK_TOP))
+    rack = _new_object('coat_rack', bm, [M['wood']])
+    mod = rack.modifiers.new('bevel', 'BEVEL')
+    mod.width, mod.segments, mod.limit_method, mod.harden_normals = 0.004, 2, 'ANGLE', True
+    rack.data.shade_smooth()
+
+    # Haken: Rosette auf der Leiste, Arm nach vorn und leicht nach unten, Spitze aufgebogen mit Kugel
+    hz = RACK_TOP - 0.035
+    hook_path = ((0.012, 0.0), (0.035, -0.004), (0.055, -0.017), (0.072, -0.028), (0.085, -0.027), (0.093, -0.016), (0.095, -0.004))
+    bm = bmesh.new()
+    for dx in HOOK_DX:
+        x = RACK_X + dx
+        _tube(bm, [W(x, d, hz + z) for d, z in hook_path], [0.0055] * len(hook_path), n=10)
+        _tube(bm, [W(x, 0.021, hz), W(x, 0.029, hz)], [0.014, 0.014], n=16)
+        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.0075,
+                                  matrix=Matrix.Translation(W(x, 0.095, hz - 0.001)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    _new_object('coat_hook', bm, [M['brass']], parent=rack, smooth_angle=60 * DEG)
+
+    # Jacke am aeusseren Haken: Koerper (Superellipsen-Querschnitte), Kragen, zwei haengende Aermel
+    jx, jtop = RACK_X + HOOK_DX[0], hz + 0.012
+    bm = bmesh.new()
+    secs = []
+    for i in range(31):
+        t = 0.74 * i / 30
+        hw, db, df = _lerp_keys(JACKET_KEYS, t)
+        ring = []
+        for k in range(32):
+            a = 2 * math.pi * k / 32
+            c, s = math.cos(a), math.sin(a)
+            x = hw * _sgnpow(c, 2 / JACKET_P)
+            d = (db + df) / 2 + (df - db) / 2 * _sgnpow(s, 2 / JACKET_P)
+            if s > 0:
+                d += _fold(t, x) * s * s
+            ring.append(W(jx + x, d, jtop - t))
+        secs.append(ring)
+    _loft(bm, secs)
+    collar = ((-0.012, .062, .030, .100), (0.03, .092, .028, .119), (0.075, .135, .022, .128), (0.115, .165, .012, .131))
+    secs = []
+    for t, hw, db, df in collar:
+        secs.append([W(jx + hw * _sgnpow(math.cos(a), 2 / JACKET_P), (db + df) / 2 + (df - db) / 2 * _sgnpow(math.sin(a), 2 / JACKET_P), jtop - t)
+                     for a in (2 * math.pi * k / 32 for k in range(32))])
+    _loft(bm, secs)
+    sleeve = [(t, *_lerp_keys([(k[2], k[0], k[1], k[3]) for k in JACKET_SLEEVE], t)) for t in
+              (JACKET_SLEEVE[0][2] + (JACKET_SLEEVE[-1][2] - JACKET_SLEEVE[0][2]) * i / 12 for i in range(13))]
+    for s in (-1, 1):                                        # Aermel als glatte Kurve durch die Stuetzstellen
+        _tube(bm, [W(jx + s * x, d, jtop - t) for t, x, d, r in sleeve], [r for *_, r in sleeve], n=16)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    jacket = _new_object('coat_jacket', bm, [wool], parent=rack, smooth_angle=80 * DEG)
+    # Reissverschlussleiste vorn mittig, Buendchen an Saum und Aermeln, Taschenklappen (dunkler)
+    bm = bmesh.new()
+    _loft(bm, [[W(jx + x, _jacket_front(t, 0) + d, jtop - t) for x, d in ((-.009, -.004), (.009, -.004), (.009, .003), (-.009, .003))]
+               for t in [0.10 + 0.62 * i / 20 for i in range(21)]])
+    hem = []
+    for t in (0.70, 0.745):
+        hw, db, df = _lerp_keys(JACKET_KEYS, t)
+        hem.append([W(jx + (hw + .003) * _sgnpow(math.cos(a), 2 / JACKET_P),
+                      (db + df) / 2 + ((df - db) / 2 + .003) * _sgnpow(math.sin(a), 2 / JACKET_P) + (_fold(t, hw * _sgnpow(math.cos(a), 2 / JACKET_P)) * math.sin(a) ** 2 if math.sin(a) > 0 else 0),
+                      jtop - t) for a in (2 * math.pi * k / 32 for k in range(32))])
+    hem = [[Vector((p.x, max(p.y, w0 + 0.002), p.z)) for p in ring] for ring in hem]
+    _loft(bm, hem)
+    for s in (-1, 1):
+        cuff = [p for p in sleeve if p[0] >= sleeve[-1][0] - 0.045]          # Buendchen: die letzten 4,5 cm des Aermels
+        _tube(bm, [W(jx + s * x, d, jtop - t - (0.004 if t == cuff[-1][0] else 0)) for t, x, d, r in cuff],
+              [r + 0.0045 for *_, r in cuff], n=16)
+        x0, x1, t0, t1 = 0.03, 0.135, 0.50, 0.535            # Taschenklappe, folgt der Vorderseite
+        rows = [[W(jx + s * (x0 + (x1 - x0) * j / 6), _jacket_front(t, x0 + (x1 - x0) * j / 6), jtop - t) for j in range(7)] for t in (t0, t1)]
+        front = [[p + Vector((0, 0.006, 0)) for p in row] for row in rows]
+        back = [[p - Vector((0, 0.004, 0)) for p in row] for row in rows]
+        _loft(bm, [[back[0][j], front[0][j], front[1][j], back[1][j]] for j in range(7)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    _new_object('coat_jacket_trim', bm, [trim], parent=rack, smooth_angle=70 * DEG)
+
+    # Umhaengetasche am tuernahen Haken: Korpus, Klappe mit zwei Riemchen und Schnallen, Riemen ueber den Haken
+    bx, btop, bw, bh, bd = RACK_X + HOOK_DX[2], 1.21, 0.34, 0.26, 0.085
+    box('coat_bag', (bw, bd, bh), (bx, w0 + 0.004 + bd / 2, btop - bh / 2), leather, rack, bevel=0.022)
+    fd = 0.004 + bd                                          # Vorderseite des Korpus
+    box('coat_bag_flap', (bw + 0.006, 0.007, 0.19), (bx, w0 + fd + 0.0035, btop - 0.095 + 0.004), leather, rack, bevel=0.003)
+    box('coat_bag_flap', (bw + 0.006, bd + 0.003, 0.007), (bx, w0 + 0.004 + (bd + 0.007) / 2, btop + 0.0035), leather, rack, bevel=0.003)
+    for s in (-1, 1):
+        box('coat_bag_strap', (0.024, 0.004, 0.10), (bx + s * 0.085, w0 + fd + 0.009, btop - 0.19), leather, rack, bevel=0)
+        box('coat_bag_buckle', (0.032, 0.005, 0.024), (bx + s * 0.085, w0 + fd + 0.012, btop - 0.175), M['brass'], rack, bevel=0.002)
+    # Riemen: von den Seiten des Korpus schraeg hoch in die Mulde des Hakens; dort liegt die Breite entlang des Hakenarms (y),
+    # an den Beinen quer zur Laufrichtung in der Wandebene (von vorn als Band sichtbar)
+    sag = hz - 0.028 + 0.0055 + 0.007                       # knapp ueber der Hakenmulde (Riemenmitte)
+    leg = ((bw / 2 - 0.012, 0.045, btop - 0.035, 0), (bw / 2 - 0.03, 0.050, btop + 0.08, 0), (0.035, 0.068, sag - 0.022, 0.3),
+           (0.012, 0.076, sag - 0.003, 0.8))
+    pts = [W(bx - x, d, z) for x, d, z, f in leg] + [W(bx, 0.078, sag)] + [W(bx + x, d, z) for x, d, z, f in reversed(leg)]
+    mix = [f for *_, f in leg] + [1.0] + [f for *_, f in reversed(leg)]
+    wd = [(Vector((1, 0, 0)) * (1 - f) + Vector((0, 1, 0)) * f).normalized() for f in mix]
+    bm = bmesh.new()
+    _ribbon(bm, pts, wd, [0.032 - 0.016 * f for f in mix], 0.005)   # in der Hakenmulde schmaler (gestaucht)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    _new_object('coat_bag_strap', bm, [leather], parent=rack, smooth_angle=50 * DEG)
+    print('GARDEROBE: Leiste x %.3f..%.3f, Jacke bei x %.3f, Tasche bei x %.3f' % (RACK_X - RACK_W / 2, RACK_X + RACK_W / 2, jx, bx))
+    return rack
+
+
+def sconce(ctx):
+    """Wandleuchte links neben der Tuer: Messing-Wandplatte und -Arm, cremefarbener Schirm mit dem Material der Leselampe
+    ('lamp_shade'). C2: eigenes Material 'sconce_shade' (Kopie, damit Farbe und Exportstaerke gleich bleiben); Staerke je
+    Stimmung und eine kleine Lampe unter dem Schirm nur beim Backen (bake_light_moods.py, sconce_glow/sconce_energy)."""
+    M, cyl = ctx['M'], ctx['cyl']
+    w0 = ctx['FRONT_Y']
+    pz, sd = SCONCE_Z - 0.16, 0.165                          # Hoehe der Wandplatte, Abstand Schirmachse von der Wand
+    sb = SCONCE_Z - 0.075                                    # Unterkante des Schirms
+    cyl('sconce_plate', 0.05, 0.0125, (SCONCE_X, w0 + 0.00625, pz), M['brass'], verts=32, rot=(math.pi / 2, 0, 0))
+    bm = bmesh.new()
+    arm = [(0.0125, pz), (0.06, pz), (0.10, pz + 0.005), (0.135, pz + 0.02), (0.155, pz + 0.04), (sd, sb - 0.04), (sd, sb - 0.0255)]
+    _tube(bm, [Vector((SCONCE_X, w0 + d, z)) for d, z in arm], [0.0065] * len(arm), n=12)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    _new_object('sconce_arm', bm, [M['brass']], smooth_angle=60 * DEG)
+    cyl('sconce_socket', 0.018, 0.026, (SCONCE_X, w0 + sd, sb - 0.0125), M['brass'], verts=16)   # Fassung unter dem Schirm
+    shade = M['lamp_shade'].copy()
+    shade.name = 'sconce_shade'
+    cyl('sconce_shade', 0.10, 0.15, (SCONCE_X, w0 + sd, SCONCE_Z), shade, verts=32, r_top=0.062)
+
+
 # ───────────────────────── 4. Teppich ─────────────────────────
 def thick_rug(ctx, rng):
     box, M = ctx['box'], ctx['M']
@@ -280,15 +479,25 @@ def thick_rug(ctx, rng):
     for o in [o for o in bpy.data.objects if o.name.split('.')[0] == 'rug_tassel']:
         bpy.data.objects.remove(o, do_unlink=True)
     edge0, edge1 = 0.60 - 0.875, 0.60 + 0.875
-    for i in range(42):
+    for i in range(42):                                      # alte Zuege verbrauchen: Zufallsfolge der uebrigen Teile bleibt
+        for _ in (0, 1):
+            if rng.random() >= 0.04:
+                rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0, 1)
+    # C1: dicht und gleichmaessig an beiden Fransenkanten (vorn und hinten), 83 je Seite im Abstand 2,9 cm, keine Luecken.
+    # Beginnen 4 mm unter der gerundeten Teppichkante (vorher 12 mm: 3,8 mm im Teppich).
+    tr = random.Random(16)
+    n = 83
+    for i in range(n):
         for y, s in ((edge0, -1), (edge1, 1)):
-            if rng.random() < 0.04:
-                continue                                     # einzelne fehlen
-            length = rng.uniform(0.05, 0.09)
-            x = -1.19 + i * 0.058 + rng.uniform(-0.006, 0.006)
-            ang = rng.uniform(-9, 9) * DEG
-            yc = y + s * (length / 2 - 0.012)
+            length = tr.uniform(0.064, 0.076)
+            x = -1.19 + i * 2.38 / (n - 1) + tr.uniform(-0.002, 0.002)
+            ang = tr.uniform(-4, 4) * DEG
+            yc = y + s * (length / 2 - 0.004)
             box('rug_tassel', (0.009, length, 0.0035), (x + math.sin(ang) * length / 2 * s, yc, 0.0018), M['linen'], rot=(0, 0, -ang))
+    tassels = [o for o in bpy.data.objects if o.name.split('.')[0] == 'rug_tassel']
+    with bpy.context.temp_override(active_object=tassels[0], selected_editable_objects=tassels):
+        bpy.ops.object.join()                                # ein Netz 'rug_tassel': ein Zeichenaufruf statt 166
+    tassels[0].name = 'rug_tassel'
 
 
 # ───────────────────────── 6. Dinge am Boden ─────────────────────────
@@ -435,6 +644,8 @@ def apply_huelle(ctx):
     front_wall_with_door(ctx)
     ceiling_beams(ctx, rng)
     door(ctx)
+    coat_rack(ctx)
+    sconce(ctx)
     thick_rug(ctx, rng)
     football(ctx, rng)
     climbing_shoes(ctx, rng)

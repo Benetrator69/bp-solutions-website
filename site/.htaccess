@@ -5,7 +5,7 @@ Options -Indexes
 DirectoryIndex index.html index.php
 
 # Sensible Dateien sperren: .env, SQL-Dumps, Backups, Logs
-<FilesMatch "^\.env(\.example)?\.php$|^php\.ini$|\.sql$|\.sql\.gz$|\.bak$|errorlog\.txt$">
+<FilesMatch "(?i)^\.env(\.example)?\.php$|^php\.ini$|\.sql$|\.sql\.gz$|\.bak$|errorlog\.txt$|\.md$|\.rtf$|^\.DS_Store$">
   Require all denied
 </FilesMatch>
 
@@ -19,9 +19,18 @@ RedirectMatch 404 ^/app(/.*)?$
 RedirectMatch 404 ^/lokal(/.*)?$
 RedirectMatch 404 ^/(LOKAL|SETUP)\.md$
 
+# Vorbeugend (Übergabe 01.12.2026): Datenbank-Dumps, Doku und Werkzeugordner nie ausliefern, falls sie je mit hochgeladen werden
+RedirectMatch 404 ^/(database|docs|\.claude)(/.*)?$
+
 # Saubere URL für die Startseite (optional): /index.html bleibt erreichbar.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Nur HTTPS: Admin-Login und Session-Cookie nie im Klartext (live am 01.12.2026: http://…/admin/login.php lieferte 200).
+  # Nach dem Upload prüfen: erst 301 auf https, keine Weiterleitungsschleife.
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
   # Besucherstatistik am Server (app/statistik.php): „/“ (Raum) und das Lebenslauf-PDF über PHP ausliefern und dabei zählen.
   # Muss vor „Bestehende Dateien …“ stehen (index.html und lebenslauf.pdf gibt es als Datei).
@@ -46,6 +55,8 @@ RedirectMatch 404 ^/(LOKAL|SETUP)\.md$
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Browser merken sich ein Jahr lang: nur HTTPS. Wirkt nur über HTTPS (über HTTP ignorieren Browser den Header).
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
 </IfModule>
 
 # Abhängigkeiten und Composer-Dateien nie öffentlich ausliefern
@@ -72,5 +83,5 @@ ErrorDocument 404 /404.php
 # Vor dem Einschalten prüfen: Raum (Three.js, Demos in iframes), /admin (nutzt Inline-Stile/-Skripte, setzt eigene CSP
 # in app/helpers.php) und die App-Demos unter /demos/marie/ usw. brauchen ggf. eigene Regeln in ihren Ordnern.
 # <IfModule mod_headers.c>
-#   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'" "expr=%{REQUEST_URI} =~ m#^/(start|projekte|arbeitsweise|lebenslauf|kontakt|impressum|datenschutz)/#"
+#   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'" "expr=%{REQUEST_URI} =~ m#^/(start|projekte|arbeitsweise|lebenslauf|leseliste|kontakt|impressum|datenschutz)/#"
 # </IfModule>

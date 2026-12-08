@@ -1,4 +1,4 @@
-import {controlsFor, hintFor} from './controls-help.js';
+import {controlsFor, hintFor, HINT_AGAIN_MS} from './controls-help.js';
 import {keyAction} from './move-logic.js';
 
 // N1: Erklärung der Steuerung. (a) Hinweis beim ersten Besuch unten links (zwei Zeilen, passend zum Gerät; verschwindet nach
@@ -28,15 +28,29 @@ export function createControlsUI({doc = document, coarse = matchMedia('(pointer:
       el('p', {className: 'controls-note', textContent: touch ? 'Tippen auf ein Ding öffnet es.' : 'Klick auf ein Ding öffnet es. Esc schließt Fenster.'}));
   }
   function show() { build(); card.hidden = false; button.setAttribute('aria-expanded', 'true'); card.querySelector('.controls-x').focus({preventScroll: true}); }
-  function hide(refocus = false) { if (card.hidden) return; card.hidden = true; button.setAttribute('aria-expanded', 'false'); if (refocus) button.focus({preventScroll: true}); }
+  function hide(refocus = false) { if (card.hidden) return; card.hidden = true; button.setAttribute('aria-expanded', 'false'); setTimeout(() => doc.dispatchEvent(new CustomEvent('room:tour'))); /* D6: erst nach diesem Ereignis, sonst bricht dieselbe Taste oder derselbe Klick das Aufleuchten sofort ab */ if (refocus) button.focus({preventScroll: true}); }
   const toggle = () => (card.hidden ? show() : hide(true));
   button.addEventListener('click', toggle);
   doc.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !card.hidden) { e.preventDefault(); e.stopPropagation(); hide(true); return; }
-    const inField = Boolean(doc.activeElement?.closest?.('input,textarea,select,iframe,[contenteditable=true],#screen-dialog,#egg-card'));
+    const inField = Boolean(doc.activeElement?.closest?.('input,textarea,select,iframe,[contenteditable=true],#screen-dialog,#egg-card,#intro-card'));
     if (keyAction({key: e.key, inField, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey})?.help) { e.preventDefault(); toggle(); }
   }, true);
   doc.addEventListener('pointerdown', e => { if (!card.hidden && !card.contains(e.target) && e.target !== button && !button.contains(e.target)) hide(false); }, true);
   coarse.addEventListener?.('change', () => { renderHint(); if (!card.hidden) build(); });
+  idleHint({doc, blocked: () => !card.hidden || Boolean(doc.querySelector('#intro-card'))});
   return {show, hide, get open() { return !card.hidden; }};
+}
+
+// D: Hinweis kommt nach 20 s ohne Eingabe wieder (body.hint-again, style.css), in jeder Ansicht, und startet das Aufleuchten
+// (room:tour). Nur bei offener Steuerungskarte nicht. Mausbewegung allein zählt nicht als Eingabe.
+export function idleHint({doc, blocked, ms = HINT_AGAIN_MS}) {
+  let idle = null;
+  const quiet = () => { clearTimeout(idle); doc.body.classList.remove('hint-again'); idle = setTimeout(() => {
+    if (blocked()) return quiet();
+    doc.body.classList.add('hint-again');
+    doc.dispatchEvent(new CustomEvent('room:hint')); doc.dispatchEvent(new CustomEvent('room:tour'));
+  }, ms); };
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) doc.addEventListener(type, quiet, {capture: true, passive: true});
+  quiet();
 }

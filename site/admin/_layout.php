@@ -22,6 +22,7 @@ function admin_header(string $title): void
       <nav>
         <a href="<?= h(url_path('/admin/texte/')) ?>">Texte</a>
         <a href="<?= h(url_path('/admin/lebenslauf/')) ?>">Lebenslauf</a>
+        <a href="<?= h(url_path('/admin/leseliste/')) ?>">Leseliste</a>
         <a href="<?= h(url_path('/admin/projects/')) ?>">Projekte</a>
         <a href="<?= h(url_path('/admin/blog/')) ?>">Blog</a>
         <a href="<?= h(url_path('/admin/media/')) ?>">Medien</a>

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Admin-Modul „Blog“: Liste, Löschen (POST + CSRF). Anlegen/Bearbeiten in edit.php.
+// Admin-Modul „Blog“: Liste, On-/Offline, Löschen (POST + CSRF). Anlegen/Bearbeiten in edit.php.
 require_once __DIR__ . '/../../app/bootstrap.php';
 require_once __DIR__ . '/../../app/blog.php';
 require_once __DIR__ . '/../_layout.php';
@@ -13,6 +13,8 @@ if (request_method() === 'POST') {
     verify_csrf();
     if (post_string('action', 20) === 'delete') {
         blog_loeschen(post_int('id'));
+    } elseif (post_string('action', 20) === 'status') {
+        db_execute('UPDATE posts SET status = :status WHERE id = :id', ['status' => status_value(post_string('status', 20)), 'id' => post_int('id')]);
     }
     redirect('/admin/blog/');
 }
@@ -33,6 +35,13 @@ admin_header('Blog');
         <td><?= $p['status'] === 'published' ? 'Veröffentlicht' : 'Entwurf' ?></td>
         <td class="actions">
           <a class="button secondary" href="<?= h(url_path('/admin/blog/edit.php')) ?>?id=<?= h((string) $p['id']) ?>">Bearbeiten</a>
+          <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="status">
+            <input type="hidden" name="id" value="<?= h((string) $p['id']) ?>">
+            <input type="hidden" name="status" value="<?= $p['status'] === 'published' ? 'draft' : 'published' ?>">
+            <button type="submit"><?= $p['status'] === 'published' ? 'Offline nehmen' : 'Online stellen' ?></button>
+          </form>
           <form method="post" onsubmit="return confirm('Eintrag endgültig löschen?');">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete">

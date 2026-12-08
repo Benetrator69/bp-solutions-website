@@ -1,17 +1,18 @@
 {
  "size": 2048,
  "samples": 256,
- "objects": 656,
+ "objects": 577,
  "atlas": {
-  "visible_m2": 232.7,
+  "visible_m2": 231.9,
   "hidden_m2": 105.7,
-  "boosted_objects": 390,
-  "objects_below_16_texels": 11,
-  "median_texels": 237.6,
-  "visible_atlas_percent": 37.6,
-  "shell_texels_per_m2": 6112,
-  "other_texels_per_m2": 7287,
-  "shell_boost": 1.0
+  "boosted_objects": 307,
+  "objects_below_16_texels": 1,
+  "median_texels": 418.6,
+  "visible_atlas_percent": 43.4,
+  "shell_texels_per_m2": 6932,
+  "other_texels_per_m2": 8563,
+  "shell_boost": 1.0,
+  "stretched_islands": 4480
  },
  "devices": [
   "Apple M5",
@@ -33,25 +34,29 @@
   "bw_ivy",
   "bw_bloom",
   "bw_glass_jar",
+  "bw_star_ring",
+  "bw_star_points",
+  "reading_book",
+  "reading_spine",
   "plant_",
   "window_glass"
  ],
  "seconds": {
-  "uv_shared": 28.4,
-  "bake": 84.1,
-  "denoise": 0.9
+  "uv_shared": 24.7,
+  "bake": 74.6,
+  "denoise": 0.5
  },
  "mood": "dusk",
  "image": "lightmap_rect_dusk.webp",
- "quality": 85,
+ "quality": 87,
  "encoding": "knee",
- "knee": 1.46194,
+ "knee": 1.27461,
  "scale": 1.0,
- "p99_5": 4.719,
+ "p99_5": 4.709,
  "clipped_percent": 0.0,
  "ambient": [
-  0.1595,
-  0.0778,
-  0.0455
+  0.1566,
+  0.0748,
+  0.0424
  ]
 }

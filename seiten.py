@@ -15,9 +15,9 @@ Wird von build_room.py im --web-Pfad nach tisch.py und vor dem Backen aufgerufen
 5. Vorhaenge 'curtain_fold' (je Fenster zwei Bahnen, Falten laufen nach unten auseinander, auf 2/3 Hoehe gerafft),
    Raffhalter 'curtain_tie' (Messing).
 6. Schubladenschrank 'drawers' auf konischen Fuessen 'drawer_foot', Kassettenfronten 'drawer_front', runde Knaeufe
-   'handle', obere Schublade 8 cm offen ('drawer_box', Zettel 'drawer_paper').
+   'handle', alle Schubladen geschlossen und buendig, gleiche Fugen (C1).
 7. Beistelltisch: Leseliste 'interactive_reading_list' (5 liegende Buecher 'reading_book', Ruecken 'reading_spine_<i>'),
-   aufgeschlagenes Buch 'open_book_*', Brille 'reading_glasses', Untersetzer 'coaster' unter der Tasse.
+   aufgeschlagenes Buch 'open_book_*', Untersetzer 'coaster' unter der Tasse.
 """
 import math
 import random
@@ -210,8 +210,12 @@ def shelf_contents(ctx, rng):
     # Spalte 2: unten hohe Buecher, eine Luecke mit umgekipptem Buch; oben Buecher und kleine Pflanze
     y0, y1 = col_range(2)
     y = fill_row(books, y0 + 0.006, y0 + 0.17, zb, hb, rng, heights=(0.24, 0.30))
-    t, h, d = 0.035, 0.24, 0.18                                   # umgekippt: lehnt schraeg in der Luecke
-    books.book(book_matrix(y + 0.12, zb, SD - 0.02, lean=-62, yaw=3) @ Matrix.Translation((0, -t / 2, 0)), t, h, d, bands=True)
+    # Paket K: umgekippt, steht mit der Unterkante auf dem Boden und lehnt oben an der linken (hohen) Gruppe; die Neigung
+    # fuellt genau die Luecke bis zur rechten Gruppe (ab y1 - 0,08), Breite h*sin + t*cos. gap: Luft rechts (Nachbarn stehen leicht schief).
+    t, h, d, gap = 0.035, 0.24, 0.18, 0.004
+    y -= 0.002                                    # fill_row laesst hinter dem letzten Buch 0..3 mm Luft (hier 2,6 mm)
+    lean = math.asin((y1 - 0.08 - y - gap) / math.hypot(h, t)) - math.atan2(t, h)
+    books.book(book_matrix(y + h * math.sin(lean), zb, SD - 0.02, lean=lean / DEG) @ Matrix.Translation((0, t / 2, 0)), t, h, d, bands=True)
     fill_row(books, y1 - 0.08, y1 - 0.005, zb, hb, rng, count=2)
     y = fill_row(books, y0 + 0.006, y0 + 0.16, zt, ht, rng)
     pot_and_plant(ctx, rng, Vector((SX + SD - 0.12, y + 0.08, zt)), 'plant_shelf', small=True)
@@ -272,7 +276,8 @@ def cv_book(ctx):
     yc = y0 + 0.17 + 0.06 + t / 2                     # rechts der Stuetze und vier Buecher, freier Platz daneben
     spine_d = SD + CV['proud']
     # Ursprung: untere hintere Kante (Mitte der Dicke), Ruecken zeigt +x
-    origin = Matrix.Translation((SX + spine_d - d, yc, ROWS[1][0])) @ Matrix.Rotation(CV['yaw'] * DEG, 4, 'Z') @ Matrix.Rotation(CV['lean'] * DEG, 4, 'X')
+    # C1: 2 mm hoeher; durch die 3-Grad-Neigung standen Unterkante (1,3 mm) und Deckelueberstand (1,9 mm) im Brett
+    origin = Matrix.Translation((SX + spine_d - d, yc, ROWS[1][0] + 0.002)) @ Matrix.Rotation(CV['yaw'] * DEG, 4, 'Z') @ Matrix.Rotation(CV['lean'] * DEG, 4, 'X')
     bm = bmesh.new()
     _cube(bm, (0.0, -t / 2, 0.0), (0.004, t / 2, h))                     # Hinterschnitt (Vorderschnitt-Seite)
     _cube(bm, (0.0, -t / 2, 0.0), (d, -t / 2 + 0.004, h))                # Rueckdeckel
@@ -310,36 +315,94 @@ def leaf_mats(ctx):
 
 
 def monstera_leaf(f, base, direction, facing, L, rng):
-    """Monstera-Blatt: herzfoermig, Mittelrippe hell, Schlitze vom Rand und Loecher neben der Rippe (fehlende Vierecke)."""
+    """Monstera-Blatt: gerundete Herzform, 3-4 geschwungene Schlitze je Seite vom Rand bis kurz vor die Mittelrippe,
+    1-3 ovale Loecher neben der Rippe. Raster aus Querlinien (t: 0 Ansatz .. 1 Spitze) und Laengslinien (s: 0 Rippe ..
+    1 Rand). Ein Schlitz ist ein Keil zwischen zwei Querlinien (am Rand offen, spitz vor der Rippe); ein Loch ist ein
+    Oval (8 Punkte) in einer Rasterzelle, mit einem Ring aus Dreiecken an die Zellecken angeschlossen."""
+    # Gleich viele Zuege aus rng wie die alte Fassung (9er-Raster), damit Regal, Vorhaenge und Lesecke gleich bleiben.
+    lr = random.Random(sum([rng.choice((3, 5)), rng.choice((4, 6)), rng.choice((3, 5))] + [rng.random() for _ in range(12)]))
     d = Vector(direction).normalized()
     n = (Vector(facing) - d * Vector(facing).dot(d)).normalized()
     side = d.cross(n)
-    NT, S = 9, (0.0, 0.05, 0.38, 0.7, 1.0)
+    S = (0.0, 0.05, 0.22, 0.45, 0.72, 1.0)                    # Laengslinien; 0..0,05 ist die helle Rippe
     W = L * 0.48
-    grid = {}
-    for i in range(NT + 1):
-        t = i / NT
-        w = W * math.sin(math.pi * (0.16 + 0.84 * t)) ** 0.75 * (1.12 - 0.3 * t)
-        c = Vector(base) + d * (t * L) - n * (0.14 * L * t * t)
-        for sgn in (-1, 1):
-            for k, s in enumerate(S):
-                droop = 0.10 * w * s * s
-                grid[(i, sgn, k)] = len(f.verts)
-                f.verts.append(tuple(c + side * (sgn * s * w) - n * droop + d * (-0.06 * L * s * s * (1 - t))))
-    slit_rows = {i for i in range(2, NT - 1) if i % 2 == 0}
-    holes = {(rng.choice((3, 5)), -1), (rng.choice((4, 6)), 1), (rng.choice((3, 5)), 1)}
-    for i in range(NT):
-        for sgn in (-1, 1):
+
+    def width(t):                                             # Halbbreite: breiter Grund, Viertelellipse zur runden Spitze
+        if t < 0.35:
+            return W * (0.72 + 0.28 * math.sin(math.pi / 2 * t / 0.35))
+        return W * math.sqrt(max(0.0, 1 - ((t - 0.35) / 0.65) ** 2))
+
+    def point(t, s, sgn):
+        u = t + s * s * (0.6 * t * (1 - t) - 0.09 * (1 - t) ** 3)   # Linien schwingen zur Spitze, Grund herzfoermig
+        w = width(t)
+        c = Vector(base) + d * (u * L) - n * (0.14 * L * u * u)
+        return tuple(c + side * (sgn * s * w) - n * (0.10 * w * s * s))
+
+    def mat(k, t):
+        return 2 if k == 0 else (0 if t < 0.45 else 1)
+
+    def face(q, sgn, m):
+        f.faces.append(tuple(q) if sgn > 0 else tuple(q[::-1]))
+        f.mats.append(m)
+
+    cuts = [lr.uniform(c - 0.02, c + 0.02) for c in (0.22, 0.40, 0.57, 0.74)]
+    slits = {sgn: set(lr.sample(range(4), lr.randint(3, 4))) for sgn in (-1, 1)}
+    holes = {sgn: set(lr.sample((1, 2, 3), lr.randint(0, 2))) for sgn in (-1, 1)}   # Lappen mit Loch
+    if not holes[-1] and not holes[1]:
+        holes[lr.choice((-1, 1))] = {2}
+    # Querlinien je Seite (t je Laengslinie) und Art des Bands darueber: None Blatt, 'slit' Schlitz, ('hole', lappen)
+    rows, kinds = {-1: [[0.0] * len(S)], 1: [[0.0] * len(S)]}, []
+    prev = 0.0
+    for j, tc in enumerate(cuts + [1.0]):
+        bands = 3 if tc >= 1.0 else 2
+        for b in range(1, bands + 1):
+            t = prev + (tc - prev) * b / bands
+            for sgn in (-1, 1):
+                rows[sgn].append([t] * len(S))
+            kinds.append(('hole', j) if b == 1 and j in (1, 2, 3) else None)
+        if tc >= 1.0:
+            break
+        g = 0.055
+        for sgn in (-1, 1):                                    # Schlitz: Keil, am Rand breit, endet spitz vor der Rippe
+            k0 = lr.choice((2, 3)) if j in slits[sgn] else len(S)
+            rows[sgn].append([tc + (g * ((s - S[k0]) / (1 - S[k0])) ** 0.7 if k >= k0 else 0.0) for k, s in enumerate(S)])
+        kinds.append('slit')
+        prev = tc + g
+    for sgn in (-1, 1):
+        R = rows[sgn]
+        idx = []
+        for row in R:
+            idx.append([len(f.verts) + k for k in range(len(S))])
+            f.verts.extend(point(row[k], s, sgn) for k, s in enumerate(S))
+        for i, kind in enumerate(kinds):
+            lo, hi = R[i], R[i + 1]
             for k in range(len(S) - 1):
-                if k == len(S) - 2 and i in slit_rows and rng.random() < 0.85:
-                    continue                                  # Schlitz vom Rand
-                if k == len(S) - 3 and i in slit_rows and rng.random() < 0.45:
-                    continue                                  # tiefer Schlitz
-                if k == 1 and (i, sgn) in holes:
-                    continue                                  # Loch neben der Rippe
-                q = (grid[(i, sgn, k)], grid[(i, sgn, k + 1)], grid[(i + 1, sgn, k + 1)], grid[(i + 1, sgn, k)])
-                f.faces.append(q if sgn > 0 else q[::-1])
-                f.mats.append(2 if k == 0 else (0 if i < NT * 0.45 else 1))
+                g0, g1 = hi[k] - lo[k] > 1e-9, hi[k + 1] - lo[k + 1] > 1e-9
+                if kind == 'slit' or not (g0 or g1):
+                    continue                                  # Schlitz (Keil ab Laengslinie k0), oder Band ohne Breite
+                q = [idx[i][k], idx[i][k + 1], idx[i + 1][k + 1], idx[i + 1][k]]
+                tm = (lo[k] + hi[k + 1]) / 2
+                if isinstance(kind, tuple) and kind[1] in holes[sgn] and k == 1:
+                    # ovales Loch: 8 Punkte im Zellinneren, Ring zu den 4 Ecken (12 Dreiecke)
+                    ring = []
+                    for a in range(8):
+                        ang = a * math.pi / 4
+                        ss = (S[1] + S[2]) / 2 + 0.44 * (S[2] - S[1]) * math.cos(ang)
+                        tt = (lo[k] + hi[k]) / 2 + 0.36 * (hi[k] - lo[k]) * math.sin(ang)
+                        ring.append(len(f.verts))
+                        f.verts.append(point(tt, ss, sgn))
+                    corner = {1: q[2], 3: q[3], 5: q[0], 7: q[1]}   # Zellecke je Achtelrichtung (cos: s, sin: t)
+                    for c, v in corner.items():
+                        face((v, ring[(c + 1) % 8], ring[c]), sgn, mat(k, tm))
+                        face((v, ring[c], ring[c - 1]), sgn, mat(k, tm))
+                        nxt = corner[(c + 2) % 8]
+                        face((v, nxt, ring[(c + 1) % 8]), sgn, mat(k, tm))
+                    continue
+                if not g0:
+                    q.pop(3)
+                elif not g1:
+                    q.pop(2)
+                face(q, sgn, mat(k, tm))
 
 
 def pot_and_plant(ctx, rng, p, name, small=False, pot_mat=None, pot_r=0.055, count=22, lengths=(0.06, 0.12)):
@@ -368,8 +431,9 @@ def plants(ctx, rng):
     ctx['cyl']('flower_pot', 0.165, 0.004, (P.x, P.y, 0.302), M['bw_walnut'], verts=20)
     f = Foliage()
     top = P + Vector((0, 0, 0.30))
-    leaves = [(20, 0.55, 0.30), (55, 0.50, 0.38), (80, 0.65, 0.34), (-25, 0.75, 0.40), (-60, 0.45, 0.30), (35, 0.90, 0.36),
-              (5, 0.95, 0.32), (-5, 0.60, 0.30)]                  # nur zum Raum hin (Wand bei x = -2,025)
+    leaves = [(20, 0.55, 0.30), (45, 0.68, 0.38), (80, 0.65, 0.34), (-25, 0.75, 0.40), (-60, 0.45, 0.30), (35, 0.90, 0.36),
+              (5, 0.95, 0.32), (-5, 0.60, 0.30)]                  # nur zum Raum hin (Wand bei x = -2,025); 2. Blatt
+    # (C1) von 55 Grad/0,50 auf 45/0,68, damit es nicht in die Regalwange ragt
     for ang, hgt, L in leaves:
         a = ang * DEG
         out = Vector((math.cos(a), math.sin(a), 0))
@@ -409,11 +473,18 @@ TIE_Z, TOP_Z = 1.70, 2.26
 
 def curtain_panel(bm, sx, edge, outward, rng):
     """Eine Bahn: edge = Fensterkante (y), outward = Richtung von der Kante weg (+1/-1). Breite oben 0,24, gerafft auf
-    0,09 in 2/3 Hoehe, unten 0,15; Falten laufen nach unten auseinander. Zwei Seiten (Raum und Wand)."""
+    0,09 in 2/3 Hoehe, unten 0,15; Falten laufen nach unten auseinander. Eine geschlossene Stoffflaeche."""
     hem = 0.80 + 0.0
     NZ, NA = 12, 19
     folds = rng.choice((5, 6))
     phase = [rng.uniform(0, 6.3) for _ in range(NA)]
+    hem_dz = [rng.random() for _ in range(NA)]              # gleiche Zufallsfolge wie vorher (dort in der letzten Zeile)
+    # C1 3: je Spalte 3 Zwischenpunkte (Phase und Saum linear dazwischen): runde Falten statt Saegezahn bei gleicher
+    # Faltenzahl; vorher kamen nur gut 3 Punkte auf eine Falte (gezackte Kanten).
+    def lerp(vals, t):
+        k = min(int(t), len(vals) - 2)
+        return vals[k] + (vals[k + 1] - vals[k]) * (t - k)
+    NA = (NA - 1) * 3 + 1
     xw = sx * 1.965                                         # Ebene der Stange
     rows = []
     for i in range(NZ + 1):
@@ -427,19 +498,19 @@ def curtain_panel(bm, sx, edge, outward, rng):
         row = []
         for j in range(NA):
             s = j / (NA - 1)
-            wave = math.sin(2 * math.pi * folds * s * (1 + 0.15 * (i / NZ)) + phase[j] * 0.15)
+            t = s * (len(phase) - 1)
+            wave = math.sin(2 * math.pi * folds * s * (1 + 0.15 * (i / NZ)) + lerp(phase, t) * 0.15)
             y = edge + outward * (-inner + width * (1 - s))
-            dz = -0.035 * (rng.random() if i == NZ else 0)       # ungleiche Saeume
+            dz = -0.035 * (lerp(hem_dz, t) if i == NZ else 0)    # ungleiche Saeume
             x = xw - sx * (0.02 + amp * (1 + wave) + 0.012 * math.sin(s * 9 + phase[0]))
             row.append((x, y, z + dz))
         rows.append(row)
-    for off, flip in ((0.0, False), (0.004, True)):
-        vs = [[bm.verts.new((x + sx * off, y, z)) for x, y, z in row] for row in rows]
-        for i in range(NZ):
-            for j in range(NA - 1):
-                q = (vs[i][j], vs[i][j + 1], vs[i + 1][j + 1], vs[i + 1][j])
-                flip_here = flip ^ (outward * sx > 0)
-                bm.faces.new(q[::-1] if flip_here else q)
+    # C1 3: eine durchgehende Stoffbahn (Material beidseitig). Vorher zwei Bahnen 4 mm in x versetzt, mit offenem Rand.
+    vs = [[bm.verts.new(p) for p in row] for row in rows]
+    for i in range(NZ):
+        for j in range(NA - 1):
+            q = (vs[i][j], vs[i][j + 1], vs[i + 1][j + 1], vs[i + 1][j])
+            bm.faces.new(q[::-1] if outward * sx > 0 else q)
     # Raffhalter an der Engstelle: flacher Ring um die Bahn
     width, inner = 0.09, -0.04
     yc = edge + outward * (-inner + width / 2)
@@ -485,31 +556,25 @@ def drawers(ctx):
             bmesh.ops.create_cone(feet, cap_ends=True, segments=10, radius1=0.013, radius2=0.022, depth=0.15,
                                   matrix=Matrix.Translation((x, y, 0.075)) @ Matrix.Rotation(3 * DEG * (1 if x > 1.8 else -1), 4, 'Y'))
     _new_object('drawer_foot', feet, [M['wood_dark']], smooth_angle=50 * DEG)
-    fronts, knobs, box_bm = bmesh.new(), bmesh.new(), bmesh.new()
-    for i, (z0, z1) in enumerate(((0.165, 0.325), (0.34, 0.50), (0.515, 0.66))):
-        pull = 0.08 if i == 2 else 0.0
-        fx = x0 - pull
-        _cube(fronts, (fx - 0.016, y0 + 0.01, z0), (fx, y1 - 0.01, z1))          # Frontplatte
+    fronts, knobs = bmesh.new(), bmesh.new()
+    G = 0.01                                                                         # Fuge rundum, ueberall gleich
+    hf = (0.672 - 0.15 - 4 * G) / 3
+    fx = x0                                                                          # alle Fronten geschlossen, eine Ebene
+    for i in range(3):
+        z0 = 0.15 + G + i * (hf + G)
+        z1 = z0 + hf
+        _cube(fronts, (fx - 0.016, y0 + G, z0), (fx, y1 - G, z1))                    # Frontplatte
         r = 0.032
-        for lo, hi in (((fx - 0.024, y0 + 0.01, z0), (fx - 0.016, y1 - 0.01, z0 + r)), ((fx - 0.024, y0 + 0.01, z1 - r), (fx - 0.016, y1 - 0.01, z1)),
-                       ((fx - 0.024, y0 + 0.01, z0), (fx - 0.016, y0 + 0.01 + r, z1)), ((fx - 0.024, y1 - 0.01 - r, z0), (fx - 0.016, y1 - 0.01, z1))):
+        for lo, hi in (((fx - 0.024, y0 + G, z0), (fx - 0.016, y1 - G, z0 + r)), ((fx - 0.024, y0 + G, z1 - r), (fx - 0.016, y1 - G, z1)),
+                       ((fx - 0.024, y0 + G, z0), (fx - 0.016, y0 + G + r, z1)), ((fx - 0.024, y1 - G - r, z0), (fx - 0.016, y1 - G, z1))):
             _cube(fronts, lo, hi)                                                    # Kassettenrahmen
-        yc, zc = (y0 + y1) / 2, (z0 + z1) / 2
+        yc, zc = (y0 + y1) / 2, (z0 + z1) / 2                                        # Knauf mittig auf der Fuellung
         bmesh.ops.create_cone(knobs, cap_ends=True, segments=10, radius1=0.007, radius2=0.007, depth=0.026,
                               matrix=Matrix.Translation((fx - 0.029, yc, zc)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
         bmesh.ops.create_uvsphere(knobs, u_segments=10, v_segments=6, radius=0.017,
                                   matrix=Matrix.Translation((fx - 0.046, yc, zc)) @ Matrix.Diagonal((0.7, 1, 1, 1)))
-        if pull:                                                                     # Schubladenkasten sichtbar
-            _cube(box_bm, (fx, y0 + 0.02, z0 + 0.01), (x0 + 0.02, y0 + 0.032, z1 - 0.02))
-            _cube(box_bm, (fx, y1 - 0.032, z0 + 0.01), (x0 + 0.02, y1 - 0.02, z1 - 0.02))
     _new_object('drawer_front', fronts, [M['wood_dark']], smooth_angle=30 * DEG)
     _new_object('handle', knobs, [M['brass']], smooth_angle=60 * DEG)
-    _new_object('drawer_box', box_bm, [M['wood_dark']])
-    # Zettel schaut aus der offenen Schublade
-    paper = bmesh.new()
-    _cube(paper, (-0.07, -0.05, 0.0), (0.05, 0.05, 0.0012))
-    o = _new_object('drawer_paper', paper, [M['paper']])
-    o.matrix_world = Matrix.Translation((x0 - 0.075, 0.82, 0.648)) @ Matrix.Rotation(18 * DEG, 4, 'Z') @ Matrix.Rotation(-14 * DEG, 4, 'Y')
 
 
 # ───────────────────────── 7. Beistelltisch ─────────────────────────
@@ -563,23 +628,6 @@ def reading_corner(ctx, rng):
     for a, b in zip(rows, rows[1:]):
         bm.faces.new((a[0], b[0], b[1], a[1]))
     _new_object('open_book_ribbon', bm, [rib])
-    # Brille: zwei duenne Ringe, Steg, eingeklappte Buegel
-    gl = bmesh.new()
-    gm = Matrix.Translation((1.66, 2.27, top + 0.012)) @ Matrix.Rotation(-25 * DEG, 4, 'Z') @ Matrix.Rotation(-70 * DEG, 4, 'Y')
-    for cx in (-0.032, 0.032):
-        ring = []
-        for k in range(12):
-            a = 2 * math.pi * k / 12
-            ring.append((cx + 0.024 * math.cos(a), 0.018 * math.sin(a)))
-        for dz in (0,):
-            outer = [gl.verts.new(gm @ Vector((x, y, -0.001))) for x, y in ring]
-            inner = [gl.verts.new(gm @ Vector((cx + (x - cx) * 0.86, y * 0.82, 0.001))) for x, y in ring]
-            for k in range(12):
-                gl.faces.new((outer[k], outer[(k + 1) % 12], inner[(k + 1) % 12], inner[k]))
-    _box_m(gl, gm, (-0.009, 0.004, -0.0012), (0.009, 0.007, 0.0012))
-    for cx in (-0.056, 0.054):
-        _box_m(gl, gm, (cx, 0.006, -0.0012), (cx + 0.003, 0.012, 0.11))
-    _new_object('reading_glasses', gl, [M['black']])
     # Untersetzer unter der Tasse
     mug = bpy.data.objects.get('red_mug')
     if mug:

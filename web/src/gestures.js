@@ -8,11 +8,14 @@ export const MIN_SPEED = 0.3;        // Pixel je Millisekunde
 
 export const zoneFor = (y, height) => (y >= height * SWIPE_ZONE_FROM ? 'swipe' : 'look');
 
-// Ergebnis beim Loslassen: 'next' (nach links gewischt), 'prev' (nach rechts) oder null.
+// D: auch senkrecht (nach oben = nächster Platz, nach unten = voriger), gleiche Schwellen mit vertauschten Achsen.
 export function classifyRelease({dx, dy, dt}) {
-  const ax = Math.abs(dx), ay = Math.abs(dy);
-  if (ax < MIN_DX || ax < DOMINANCE * ay) return null;
-  const fast = ax / Math.max(dt, 1) >= MIN_SPEED;
-  if (!fast && ax < LONG_DX) return null;
-  return dx < 0 ? 'next' : 'prev';
+  const pick = (main, side) => {
+    const a = Math.abs(main), b = Math.abs(side);
+    if (a < MIN_DX || a < DOMINANCE * b) return 0;
+    if (a / Math.max(dt, 1) < MIN_SPEED && a < LONG_DX) return 0;
+    return main < 0 ? 1 : -1;
+  };
+  const r = pick(dx, dy) || pick(dy, dx);
+  return r === 1 ? 'next' : r === -1 ? 'prev' : null;
 }

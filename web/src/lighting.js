@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {GLOW_MATERIALS, glowIntensity} from './glow-rules.js';
 export function createLighting(scene, model, renderer, {baked = false} = {}) {
   const lamps=[];let ambient=null,sun=null;
   // Gebackenes Licht ersetzt Himmel-, Sonnen- und Lampenlicht samt Schatten; Leuchtflächen und Himmel bleiben live.
@@ -18,12 +19,12 @@ export function createLighting(scene, model, renderer, {baked = false} = {}) {
       scene.add(light,light.target);lamps.push({light,power:.65});
     }
   }
-  const glow=new Set();model.traverse(o=>{if(o.isMesh&&/^(fairy|globe|lamp_shade|bar_glow)$/.test(o.material?.name))glow.add(o.material);});
+  const glow=new Set();model.traverse(o=>{if(o.isMesh&&GLOW_MATERIALS.has(o.material?.name))glow.add(o.material);});
   const skyDay=new THREE.Color('#a1b9c8'),skyNight=new THREE.Color('#10172f'),skyWarm=new THREE.Color('#cb9679');
   const white=new THREE.Color('#fff1db'),gold=new THREE.Color('#ffb36b');
   return state=>{
     scene.background.copy(skyNight).lerp(skyDay,state.daylight).lerp(skyWarm,state.warmth*.48);
-    for(const material of glow)material.emissiveIntensity=.15+state.lamps*1.2;
+    for(const material of glow)material.emissiveIntensity=glowIntensity(material.name,state.lamps,state);
     if(baked)return;
     const angle=(state.hour-6)/12*Math.PI;
     sun.position.set(Math.cos(angle)*9,Math.max(2,Math.sin(angle)*7),-1);

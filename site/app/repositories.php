@@ -14,6 +14,15 @@ function get_settings(): array
     return $settings;
 }
 
+// R4 (Übergabe 01.12.2026): Nur diese Gruppen sind öffentlich (/api/public/site/). Neue Settings, z. B. Schlüssel,
+// werden so nie automatisch ausgeliefert. Das Frontend liest davon nur site.email (cms.js, assets/schlicht.js).
+const OEFFENTLICHE_SETTINGS = ['site', 'seo', 'legal'];
+
+function oeffentliche_settings(array $settings): array
+{
+    return array_intersect_key($settings, array_flip(OEFFENTLICHE_SETTINGS));
+}
+
 function get_page_by_slug(string $slug, bool $publishedOnly = true): ?array
 {
     $sql = 'SELECT * FROM pages WHERE slug = :slug';

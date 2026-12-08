@@ -20,7 +20,7 @@ declare(strict_types=1);
  */
 
 const RECHT_ABSCHNITTE = [
-    'impressum' => ['anbieter', 'kontakt', 'gewerbe', 'umsatzsteuer', 'offenlegung', 'marie', 'haftung', 'urheberrecht'],
+    'impressum' => ['anbieter', 'kontakt', 'gewerbe', 'umsatzsteuer', 'offenlegung', 'marie', 'haftung', 'urheberrecht', 'bildnachweis'],
     'datenschutz' => ['verantwortlicher', 'erhobene-daten', 'kontaktformular', 'hosting', 'schriften', 'ki-assistent', 'cookies', 'reichweitenmessung', 'rechte', 'beschwerderecht'],
 ];
 

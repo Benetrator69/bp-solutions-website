@@ -78,10 +78,10 @@ const OBJECT_RULES = [
   [/^(ch_armpad|ch_seam)$/, null, {color: P.anthrazit, surface: 'fabric', ...CLOTH}],
   [/^notebook_block$/, null, {color: P.creme, surface: 'paper', ...MATTE}],
   // R3 Seitenwände: Regal, Lebenslauf-Buch, Pflanzen, Schubladenschrank, Leseecke
-  [/^(shelf_back|drawer_box)$/, null, wood(P.espresso, 'walnut')],
+  [/^shelf_back$/, null, wood(P.espresso, 'walnut')],
   [/^(drawer_front|drawer_foot|shelf_photo_frame)$/, null, wood(P.nussholz, 'walnut')],
   [/^shelf_box$/, null, wood(P.bernstein, 'amber')],
-  [/^(book_pages|drawer_paper|open_book_pages)$/, null, {color: P.creme, surface: 'paper', ...MATTE}],
+  [/^(book_pages|open_book_pages)$/, null, {color: P.creme, surface: 'paper', ...MATTE}],
   [/^(interactive_cv_book|cv_book_cover)$/, 'cv_linen', {color: P.weinrot, surface: 'fabric', rough: .85}],
   [/^(book_end|reading_glasses)$/, null, {color: P.anthrazit, ...TECH, rough: .38, metal: .35}],
   [/^plant_/, 'leaf_dark', {color: LEAF_DEEP, rough: .9}], [/^plant_/, 'leaf', {color: P.oliv, rough: .9}],
@@ -91,7 +91,8 @@ const OBJECT_RULES = [
   [/^(ch_back|ch_seat)$/, null, {color: P.anthrazit, surface: 'fabric', ...CLOTH}],
   [/^bench_cushion$/, null, {color: P.weinrot, surface: 'fabric', ...CLOTH}],
   [/^linen_pillow$/, null, {color: P.sonnengelb, surface: 'fabric', ...CLOTH}],
-  [/^blanket_fold$/, null, {color: P.creme, surface: 'fabric', ...CLOTH}],
+  [/^blanket$/, null, {color: P.creme, surface: 'fabric', ...CLOTH}],
+  [/^coat_rack$/, null, wood(P.bernstein, 'amber')],   // C1: Hakenleiste
   // Vorhänge Tannengrün statt Weinrot: Gegengewicht zur orangen Rückwand (Regel 4 der Farbwelt).
   [/^curtain_fold$/, null, {color: P.tannengruen, surface: 'curtain', ...CLOTH}],
   [/^woven_rug$/, null, {color: P.pfirsich, surface: 'wool', ...CLOTH, decal: 'rug'}],
@@ -134,6 +135,9 @@ const MATERIAL_RULES = {
   // R3
   cv_gold: {color: '#C9A24A', ...METAL}, file_box: {color: P.tannengruen, rough: .8}, coaster: {color: P.tannengruen, surface: 'fabric', ...CLOTH},
   open_book_cover: {color: P.nachtblau, surface: 'fabric', rough: .8}, reading_cover: {color: P.creme, rough: .8},
+  // C1 Garderobe: Jacke gedecktes Grün (Wollstoff), Bündchen dunkler, Umhängetasche Leder
+  coat_wool: {color: '#58665A', surface: 'fabric', ...CLOTH}, coat_trim: {color: P.tannengruen, surface: 'fabric', ...CLOTH},
+  coat_leather: {color: P.kastanie, rough: .55},
 };
 
 // Übersprungen werden nur die Bildschirmflächen, die screens.js im Browser mit eigenem Material belegt
@@ -483,7 +487,7 @@ export function applySurfaces(model, level = 3) {
   model.traverse(o => {
     if (!o.isMesh || !o.material?.isMeshStandardMaterial || skipsSurface(o.name)) return;
     const base = o.material, rule = surfaceRule(o.name, base.name, {hasMap: !!base.map});
-    if (!rule) { if (!base.map && !base.emissiveMap && !/glow|fairy|lamp_shade|globe|screen|term_text|clock_face|alps|lake|pine|shore/.test(base.name)) unmatched.add(base.name); return; }
+    if (!rule) { if (!base.map && !base.emissiveMap && !/glow|fairy|lamp_shade|sconce_shade|globe|screen|term_text|clock_face|alps|lake|pine|shore/.test(base.name)) unmatched.add(base.name); return; }
     const surface = level >= 2 && rule.surface && SURFACES[rule.surface], grain = surface && /amber|chestnut|walnut/.test(rule.surface) ? axis(o) : '';
     const key = `${base.uuid}|${rule.key}|${grain}`;
     if (!cache.has(key)) {

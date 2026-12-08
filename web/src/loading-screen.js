@@ -32,12 +32,15 @@ export function createLoadingScreen(doc = document) {
     },
     model: (loaded, total) => update({model: {loaded, total}}),
     lightExpected: expected => update({light: {...parts.light, expected}}),
+    // Teil A: weitere erwartete Dateien (Foto-Ausblick), zählen wie Lightmaps in den Balken
+    extraExpected: n => update({light: {...parts.light, expected: parts.light.expected + n}}),
     lightLoaded: () => update({light: {...parts.light, done: parts.light.done + 1}}),
     compiling: () => update({compile: true}),
     // Fertig: Balken voll, Vorschaubild blendet in den 3D-Raum über
     done() {
       finished = true; render(1);
       doc.body.classList.remove('loading');
+      status.querySelector('.load-text').hidden = true;   // sofort weg, nicht erst mit dem Ausblenden des Ladeschirms
       status.classList.add('done');
       const live = doc.querySelector('#load-live'); if (live) live.textContent = LOADED_ANNOUNCEMENT;
       setTimeout(() => { status.hidden = true; }, reduced.matches ? 0 : 950);

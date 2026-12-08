@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Datenbank, gilt die Vorgabe. Getestet in lokal/tests/texte_test.php (ohne DB) und texte_db_test.php (mit DB).
  */
 
-const TEXTE_SEITEN = ['start', 'projekte', 'arbeitsweise', 'lebenslauf', 'kontakt', 'blog', 'nicht-gefunden', 'projektseite', 'projekt-marie', 'projekt-fitwake', 'projekt-stundenaufzeichnung', 'projekt-lernapp', 'impressum', 'datenschutz'];
+const TEXTE_SEITEN = ['start', 'projekte', 'arbeitsweise', 'lebenslauf', 'leseliste', 'kontakt', 'blog', 'nicht-gefunden', 'projektseite', 'projekt-marie', 'projekt-fitwake', 'projekt-stundenaufzeichnung', 'projekt-lernapp', 'impressum', 'datenschutz'];
 
 require_once __DIR__ . '/recht.php';
 

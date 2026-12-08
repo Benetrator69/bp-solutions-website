@@ -5,9 +5,10 @@ import {readFileSync} from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('Sprunglink zum Raum steht direkt nach der schlichten Version, die bleibt erstes Ziel', () => {
-  const links = [...html.matchAll(/<a\b[^>]*>/g)].map(m => m[0]);
+  const links = [...html.matchAll(/<(?:a|button)\b[^>]*>/g)].map(m => m[0]);   // alle Fokusziele, nicht nur Links
   assert.match(links[0], /simple-link/);
   assert.match(links[1], /class="skip-room"/);
+  assert.match(links[2], /id="sound-toggle"/);
   assert.match(links[1], /href="#room-canvas"/);
   assert.match(html, /<a class="skip-room"[^>]*>Zum Raum springen<\/a>/);
 });

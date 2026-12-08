@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kulisse 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#10141c;color:#e8edf2;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+  #hilfe{position:fixed;left:12px;top:12px;background:rgba(10,14,20,.75);padding:8px 12px;border-radius:6px;max-width:min(420px,calc(100vw - 48px))}
+  #hilfe button{margin:4px 4px 0 0;font:inherit;padding:3px 8px}
+</style>
+</head>
+<body>
+<div id="hilfe"><b>Kulisse 3D (nur Entwicklung)</b><br>Ziehen: drehen · Rechts ziehen: schieben · Rad: Abstand · W A S D / Q E: fliegen (Shift schneller)<br>
+<button data-blick="fenster">Fensterblick links</button><button data-blick="rechts">Fensterblick rechts</button><button data-blick="seite">Seitlich</button><button data-blick="oben">Von oben</button><button data-blick="weit">Weit</button><br><button data-blick="birke_ref">Birke vom Bezugspunkt</button><button data-blick="birke_seite">Birke seitlich</button><button data-blick="birke_oben">Birke von oben</button></div>
+<script type="module" src="/src/seewelt/standalone.js"></script>
+</body>
+</html>

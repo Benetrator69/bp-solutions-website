@@ -10,7 +10,7 @@ function pruefe(string $name, bool $ok, string $info = ''): void { global $fehle
 $site = realpath(__DIR__ . '/../..');
 $tmp = sys_get_temp_dir() . '/seiten-ohne-db-' . bin2hex(random_bytes(4));
 mkdir($tmp, 0777, true);
-foreach (['app', 'start', 'projekte', 'arbeitsweise', 'lebenslauf', 'kontakt', 'blog', 'impressum', 'datenschutz'] as $ordner) {
+foreach (['app', 'start', 'projekte', 'arbeitsweise', 'lebenslauf', 'kontakt', 'blog', 'impressum', 'datenschutz', 'leseliste', 'api'] as $ordner) {
     exec('cp -R ' . escapeshellarg("$site/$ordner") . ' ' . escapeshellarg("$tmp/$ordner"));
 }
 copy("$site/404.php", "$tmp/404.php");
@@ -27,6 +27,7 @@ $seiten = [
     'projekte/lernapp/index.php' => '<h1>LernApp</h1>',
     'arbeitsweise/index.php' => '<li><h3>Erst verstehen, dann bauen</h3>',
     'lebenslauf/index.php' => '<h3>Demo &amp; Stock Specialist</h3>',
+    'leseliste/index.php' => '<p class="lead">Die Leseliste folgt.</p>',
     'kontakt/index.php' => '<h1>Schreiben Sie mir.</h1>',
     'blog/index.php' => 'Eigene Artikel und Hinweise auf Beiträge, die anderswo erschienen sind.',
     'impressum/index.php' => '<p>GISA-Zahl: 40092027</p>',
@@ -43,6 +44,14 @@ foreach ($seiten as $datei => $vorgabe) {
     pruefe("$datei: Datenbankzugriff gescheitert und ohne Inhalte protokolliert", str_contains($aus . $err, 'Datenbank nicht erreichbar'));
     pruefe("$datei: Exit-Code 0", $code === 0, (string) $code);
 }
+
+// Öffentlicher Endpunkt der Leseliste ohne Datenbank: leere Liste, kein Fehlertext, Ursache nur als fester Satz im Protokoll
+$p = proc_open([PHP_BINARY, "$tmp/api/public/leseliste/index.php"], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $rohre, $tmp, ['PATH' => (string) getenv('PATH')]);
+$aus = (string) stream_get_contents($rohre[1]);
+$err = (string) stream_get_contents($rohre[2]);
+$code = proc_close($p);
+pruefe('api/public/leseliste: leere Liste ohne Datenbank', str_contains($aus, '{"ok":true,"eintraege":[]}') && !preg_match('/Warning|Fatal|Notice|Deprecated|Stack trace|SQLSTATE/i', $aus . $err)
+    && str_contains($aus . $err, 'Leseliste: Datenbank nicht erreichbar') && $code === 0, $aus . $err);
 
 // Datenbankserver antwortet nicht (Verbindung hängt statt sofort zu scheitern): Seite darf nicht bis zum Timeout je Abfrage warten.
 // 10.255.255.1 ist nicht routbar; der Aufbau hängt dort (alter Stand: ~30 s je Versuch, auf /start/ bis zu 6 Versuche).

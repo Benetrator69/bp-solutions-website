@@ -41,6 +41,8 @@ HUELLE = '--huelle' in ARGS        # Paket R1: Huelle gekuerzt, Deckenbalken, Tu
 # Nacht = Violett-Blau mit warmen Lichtinseln.
 # Nur fuer das Licht-Backen (bake_light.py) genutzt: reading_energy (Leselampe), shade_glow (Lampenschirm),
 # screen_energy (Flaechenlicht vor den Bildschirmen), shelf_energy (Leiste unter dem oberen Wandregal).
+# C2: strip_glow (Leuchtstreifen unter dem Wandregal, wie shelf_energy tags 0, abends/nachts wie bar_glow), sconce_glow und
+# sconce_energy (Schirm und Lampe der Wandleuchte an der Tuer): morgens, mittags und trueb 0, abends und nachts an.
 LEFT_FILL_NIGHT = 14.0    # L1: Watt des Fuelllichts links in der Nacht (bake_light_moods.add_lamps, 'leftfill')
 MOODS = {
     'day': dict(
@@ -49,7 +51,18 @@ MOODS = {
         fill_energy=30, fill_color=(1.0, 0.66, 0.36), bar_energy=4, bar_glow=3, fairy_glow=2.5, fairy_energy=0.15,
         globe_glow=0.0, globe_energy=0.0, screen=1.0, stars=False,
         lake=(0.10, 0.38, 0.48), outline=(0.14, 0.06, 0.03),
-        reading_energy=0.0, shade_glow=0.45, screen_energy=1.0, shelf_energy=0.0, wash_energy=0.0),
+        reading_energy=0.0, shade_glow=0.45, screen_energy=1.0, shelf_energy=0.0, wash_energy=0.0,
+        strip_glow=0, sconce_glow=0, sconce_energy=0),
+    # Teil A: truebes Tageslicht (bewoelkt, Regen, Schnee, Nebel). Keine direkte Sonne, also keine Sonnenflecken;
+    # nur grauer, etwas staerkerer Himmel. Lampen wie am Tag.
+    'trueb': dict(
+        sky=[(0.00, (0.70, 0.72, 0.76)), (0.06, (0.66, 0.69, 0.74)), (0.22, (0.58, 0.62, 0.68)), (0.50, (0.50, 0.54, 0.60))],
+        sky_strength=1.3, sun_energy=0.0, sun_color=(0.85, 0.88, 0.95), sun_dir=(0.0, 0.0, -1.0), sun_angle=1.5, exposure=0.8,
+        fill_energy=22, fill_color=(0.86, 0.90, 1.0), bar_energy=4, bar_glow=3, fairy_glow=2.5, fairy_energy=0.15,
+        globe_glow=0.0, globe_energy=0.0, screen=1.0, stars=False,
+        lake=(0.20, 0.30, 0.34), outline=(0.12, 0.07, 0.05),
+        reading_energy=0.0, shade_glow=0.45, screen_energy=1.0, shelf_energy=0.0, wash_energy=0.0,
+        strip_glow=0, sconce_glow=0, sconce_energy=0),
     # Abend passend zum Ausblick um 18 Uhr (landscape.js): Sonne knapp ueber dem See, Himmel orange-pink-violett,
     # Lampen im Raum leicht an.
     'dusk': dict(
@@ -58,7 +71,8 @@ MOODS = {
         fill_energy=16, fill_color=(1.0, 0.52, 0.48), bar_energy=5, bar_glow=7, fairy_glow=12, fairy_energy=0.3,
         globe_glow=3.0, globe_energy=2.0, screen=1.2, stars=False,
         lake=(0.20, 0.16, 0.28), outline=(0.12, 0.04, 0.05),
-        reading_energy=4.0, shade_glow=1.2, screen_energy=1.5, shelf_energy=1.0, wash_energy=2.5),
+        reading_energy=4.0, shade_glow=1.2, screen_energy=1.5, shelf_energy=1.0, wash_energy=2.5,
+        strip_glow=7, sconce_glow=1.2, sconce_energy=4.0),
     # L1 Morgen (H5): Sonnenaufgang ueber den Alpen, also flach von rechts durch das Alpenfenster; kuehles Rosa und helles
     # Gold, lange blasse Lichtflecken nach links, Lampen fast aus. Passend zum Ausblick um 7 Uhr (ausblick.js: Aufgang
     # bei az 1,55 = rechts, uDawn).
@@ -68,7 +82,8 @@ MOODS = {
         fill_energy=20, fill_color=(0.92, 0.84, 0.94), bar_energy=2, bar_glow=3, fairy_glow=5, fairy_energy=0.12,
         globe_glow=0.0, globe_energy=0.0, screen=1.0, stars=False,
         lake=(0.32, 0.42, 0.55), outline=(0.12, 0.06, 0.07),
-        reading_energy=1.5, shade_glow=0.6, screen_energy=1.0, shelf_energy=0.3, wash_energy=0.8),
+        reading_energy=1.5, shade_glow=0.6, screen_energy=1.0, shelf_energy=0.3, wash_energy=0.8,
+        strip_glow=0, sconce_glow=0, sconce_energy=0),
     'night': dict(
         sky=[(0.00, (0.30, 0.14, 0.50)), (0.08, (0.14, 0.09, 0.36)), (0.25, (0.03, 0.03, 0.13)), (0.60, (0.01, 0.01, 0.05))],
         sky_strength=1.0, exposure=0.0, sun_energy=0.9, sun_color=(0.55, 0.65, 1.0), sun_dir=(0.45, 0.55, -0.50), sun_angle=1.0,
@@ -76,6 +91,7 @@ MOODS = {
         globe_glow=8.0, globe_energy=5.0, screen=1.4, stars=True,
         lake=(0.05, 0.08, 0.20), outline=(0.025, 0.015, 0.06),
         reading_energy=10.0, shade_glow=2.5, screen_energy=2.5, shelf_energy=2.5, wash_energy=3.0,
+        strip_glow=14, sconce_glow=2.5, sconce_energy=10.0,
         # Nur fuers Backen (Browser, ACES statt AgX): weniger flaechiges Fuell-/Himmelslicht und Streulicht der
         # Bildschirme/Regalleiste, dunklere Belichtung -> dunkler Raum mit warmen Lichtinseln, passend zum Ausblick.
         bake=dict(fill_energy=4, sky_strength=0.35, screen_energy=0.8, shelf_energy=1.2, exposure=-0.8,
@@ -321,10 +337,15 @@ def project_cards(g):
 monitor(-0.32, 0.10, M['screen_term'], terminal_lines)
 monitor(0.33, -0.12, M['screen_proj'], project_cards)
 
-# Lichtleiste über den Monitoren
-box('bar_stand', (0.02, 0.02, 0.62), (0, DESK_Y + 0.33, DESK_Z + 0.31), M['black'])
-box('bar', (1.00, 0.035, 0.022), (0, DESK_Y + 0.20, DESK_Z + 0.62), M['black'])
-box('bar_light', (0.96, 0.02, 0.004), (0, DESK_Y + 0.19, DESK_Z + 0.607), M['bar_glow'])
+# Lichtleiste über den Monitoren, 11 cm (Welt) tiefer (C1/C2: sonst schnitt sie aus Augenhöhe den unteren Rand des Bilds dahinter).
+# Die Stange endet oben auf Höhe der Leistenmitte; ein kurzer Querarm führt von der Stange zur Leiste.
+BAR_DROP = 0.11 / DESK_SCALE
+BAR_Z = DESK_Z + 0.62 - BAR_DROP
+STAND_LEN = BAR_Z - DESK_Z
+box('bar_stand', (0.02, 0.02, STAND_LEN), (0, DESK_Y + 0.33, DESK_Z + STAND_LEN / 2), M['black'])
+box('bar', (1.00, 0.035, 0.022), (0, DESK_Y + 0.20, BAR_Z), M['black'])
+box('bar_arm', (0.02, 0.1225, 0.02), (0, DESK_Y + 0.27875, BAR_Z), M['black'])
+box('bar_light', (0.96, 0.02, 0.004), (0, DESK_Y + 0.19, DESK_Z + 0.607 - BAR_DROP), M['bar_glow'])
 
 # Kleinteile am Tisch
 box('keyboard', (0.42, 0.13, 0.018), (-0.10, DESK_Y - 0.10, DESK_Z + 0.009), M['black'], bevel=0.004)
@@ -452,7 +473,7 @@ box('books_a', (0.26, 0.19, 0.05), (rx1 - 0.55, ry, 0.765), M['c_blue'], wall_r,
 box('books_b', (0.22, 0.17, 0.035), (rx1 - 0.55, ry, 0.81), M['paper'], wall_r, rot=(0, 0, -0.15))
 box('lean_frame', (0.24, 0.02, 0.26), (rx0 + 0.42, in_r * 0.16, 0.87), M['wood'], wall_r, rot=(in_r * 0.22, 0, 0))
 box('lean_pic', (0.17, 0.006, 0.19), (rx0 + 0.42, in_r * 0.172, 0.87), M['red'], wall_r, rot=(in_r * 0.22, 0, 0))
-cyl('red_mug', 0.04, 0.10, (rx0 + 0.18, in_r * 0.22, 0.79), M['red'], wall_r, verts=10)
+cyl('red_mug', 0.04, 0.10, (rx0 + 0.18, in_r * 0.285, 0.79), M['red'], wall_r, verts=10)   # C1: 6,5 cm vor die Fensterbank (stand 12 mm darunter)
 sill_x = (WIN[0] + WIN[1]) / 2 + 0.38
 cyl('sill_pot', 0.055, 0.09, (sill_x, in_r * 0.14, WIN[2] + 0.045), M['pot_white'], wall_r, verts=8)
 blob('sill_plant', (0.09, 0.09, 0.10), (sill_x, in_r * 0.14, WIN[2] + 0.17), M['leaf'], wall_r)
@@ -472,12 +493,19 @@ def fairy_lights(parent, inside):
             lo_obj = bpy.data.objects.new('fairy_light', light)
             lo_obj.location, lo_obj.parent = (px, y + inside * 0.06, pz), parent
             scene.collection.objects.link(lo_obj)
+    # C1 3: Kabel links durch die Birnen hoch, oben auf den Stangenhaltern hinter der Stange (Birnen haengen an kurzen
+    # Stichen), rechts hinter dem Vorhang durch die Birnen hinab und verdeckt bis auf die Fensterbank.
+    top = hi + 0.009                                    # liegt auf den Haltern der Stange (Mitte hi, Arm r 6 mm)
+    sill_end = (WIN[0] + WIN[1]) / 2 + 0.765, WIN[2] + 0.002   # auf der Fensterbank, hinter dem rechten Vorhang
+    main = pts[:7] + [(a, top), (b, top)] + [(b, pz) for px, pz in pts[17:]] + [sill_end]
+    drops = [((px, top), (px, pz + 0.012)) for px, pz in pts[7:17] if top - pz > 0.02]
     curve = bpy.data.curves.new('fairy_wire', 'CURVE')
     curve.dimensions, curve.bevel_depth = '3D', 0.003
-    sp = curve.splines.new('POLY')
-    sp.points.add(len(pts) - 1)
-    for p, (px, pz) in zip(sp.points, pts):
-        p.co = (px, y, pz, 1)
+    for line in [main] + drops:
+        sp = curve.splines.new('POLY')
+        sp.points.add(len(line) - 1)
+        for p, (px, pz) in zip(sp.points, line):
+            p.co = (px, y, pz, 1)
     wire = bpy.data.objects.new('fairy_wire', curve)
     wire.parent = parent
     wire.data.materials.append(M['black'])
@@ -577,7 +605,7 @@ if P['stars']:
         d = 180
         blob('star', (random.uniform(0.35, 0.75),) * 3,
              (d * math.cos(elev) * math.cos(ang), d * math.cos(elev) * math.sin(ang), d * math.sin(elev)), M['star'])
-add_light('bar_area', 'AREA', desk_point(0, DESK_Y + 0.17, DESK_Z + 0.58), P['bar_energy'], (1.0, 0.74, 0.46), size=0.95, size_y=0.05)
+add_light('bar_area', 'AREA', desk_point(0, DESK_Y + 0.17, DESK_Z + 0.58 - BAR_DROP), P['bar_energy'], (1.0, 0.74, 0.46), size=0.95, size_y=0.05)
 add_light('room_fill', 'AREA', (0, 0.6, HEIGHT - 0.1), P['fill_energy'], P['fill_color'], size=2.2, size_y=2.2)
 add_light('term_glow', 'POINT', desk_point(-0.32, DESK_Y - 0.05, DESK_Z + 0.30), 1.0, (0.3, 1.0, 0.5))
 

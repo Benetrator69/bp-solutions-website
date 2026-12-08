@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {glassHaze, GLASS} from './window-glass.js';
+import {glassHaze, GLASS, dropLevel} from './window-glass.js';
 
 test('Dunst an den unteren Ecken: morgens stärker, tagsüber ein Hauch, nie milchig', () => {
   assert.ok(glassHaze(7) > glassHaze(13));
@@ -24,4 +24,10 @@ test('Glanzstreifen im Fensterglas: tagsüber unverändert, nachts höchstens ei
   assert.ok(streakLevel(at(2)) <= GLASS.streakAlpha / 3);
   let prev = null;
   for (let m = 0; m < 24 * 60; m += 5) { const v = streakLevel(at(0, m)); if (prev !== null) assert.ok(Math.abs(v - prev) < 0.01, String(m)); prev = v; }
+});
+
+test('Tropfen nur bei Regen und nicht auf kleinen Touch-Geräten', () => {
+  assert.equal(dropLevel('regen', false), 1);
+  assert.equal(dropLevel('regen', true), 0);
+  for (const k of ['klar', 'bewoelkt', 'schnee', 'nebel']) assert.equal(dropLevel(k, false), 0);
 });

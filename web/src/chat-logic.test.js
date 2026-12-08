@@ -163,7 +163,7 @@ test('createModes: genau ein Modus aktiv, Wechsel baut den alten ab, unbekannter
 import {CHAT_TEXTURE_LAYOUT, PHOSPHOR_GLOW, glowShadow} from './chat-logic.js';
 test('Raumtextur (W12): kleiner und dicht gesetzt wie ein Terminal, ohne Überlappung, im Bild', () => {
   const rows = CHAT_TEXTURE_LAYOUT.rows;
-  assert.deepEqual(rows.map(r => r.kind), ['greet', 'greet2', 'notice', 'notice', 'prompt', 'suggest', 'suggest', 'suggest', 'suggest', 'suggest']);   // Reihenfolge wie im HTML (Befund H): Eingabezeile vor den Vorschlägen
+  assert.deepEqual(rows.map(r => r.kind), ['greet', 'greet2', 'notice', 'prompt', 'suggest', 'suggest', 'suggest', 'suggest', 'suggest']);   // Reihenfolge wie im HTML (Befund H): Eingabezeile vor den Vorschlägen
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i].y - rows[i].size * 0.8 >= rows[i - 1].y + 4, `${rows[i].kind} überlappt`);
   for (const r of rows) assert.ok(r.size <= 64, `${r.kind} zu groß (${r.size})`);
   // Befund H: gleiche Reihenfolge der Größen wie im HTML (greet 56, greet2 36, Hinweis 20, Vorschlag 21,6, Eingabe 24) und gleicher linker Rand (60)
@@ -190,4 +190,34 @@ test('Farben (W12): Phosphorgrün auf fast Schwarz mit leichtem Grünstich', () 
   assert.ok(g > r && g > b && g <= 16, CHAT_COLORS.bg);
   const [tr, tg, tb] = rgb(CHAT_COLORS.text);
   assert.ok(tg > 200 && tr < tg && tb < tg, CHAT_COLORS.text);
+});
+
+import {readFileSync} from 'node:fs';
+import {CHAT_NOTICE} from './chat-logic.js';
+test('Paket K: Begrüßung und kurzer KI-Hinweis, ohne Claude und ohne „irren“', () => {
+  assert.deepEqual(CHAT_NOTICE, {text: 'KI-Antworten', link: 'Datenschutz'});
+  const rows = CHAT_TEXTURE_LAYOUT.rows;
+  assert.equal(rows.find(r => r.kind === 'greet').text, 'Hi, ich bin Benedikt.');
+  assert.equal(rows.find(r => r.kind === 'greet2').text, 'Stelle mir eine Frage.');
+  assert.equal(rows.find(r => r.kind === 'notice').text, 'KI-Antworten · Datenschutz');
+  assert.doesNotMatch(rows.map(r => r.text).join(' '), /Claude|irren/);
+  const chat = readFileSync(new URL('./screen-chat.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(chat, /Claude|irren/);
+  assert.match(chat, /el\('a', \{href: CHAT_PRIVACY_URL, textContent: CHAT_NOTICE\.link\}\)/, 'Datenschutz ist im HTML-Chat ein Link');
+});
+test('Paket K: Hinweiszeile hat mindestens 4,5:1 Kontrast (Farben aus CSS = CHAT_COLORS)', () => {
+  const css = readFileSync(new URL('./screens.css', import.meta.url), 'utf8');
+  assert.match(css, new RegExp(`--dim:${CHAT_COLORS.dim}`, 'i'));
+  assert.match(css, new RegExp(`--bg:${CHAT_COLORS.bg}`, 'i'));
+  const lum = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [lum(CHAT_COLORS.dim), lum(CHAT_COLORS.bg)].sort((a, b) => b - a);
+  assert.ok((hi + 0.05) / (lo + 0.05) >= 4.5);
+});
+
+import {CHAT_ANSWERS as FESTE_ANTWORTEN} from './chat-answers.js';
+test('Paket K: feste Antworten ohne Schlussangebot, Projekte persönlich zu zeigen', () => {
+  for (const a of FESTE_ANTWORTEN) assert.doesNotMatch(a.a, /gern persönlich|zeige ich (dir )?gern/i, a.q);
 });

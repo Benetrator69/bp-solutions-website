@@ -1,7 +1,7 @@
 // Linker Monitor (W4): Retro-Chat, neongrün auf Schwarz, direkt der Chatbot ohne Fenster und Symbole.
 // Raumtextur: ruhige Vorschau (Begrüßung, Eingabezeile, Cursor), einmal gezeichnet, nach dem Laden der Schrift noch einmal.
 // Nahansicht: bedienbarer Chat als HTML. Der Inhalt ist ein austauschbarer Modus (Chat | Spiel), W7 hängt dort das Spiel ein.
-import {CHAT_COLORS, CHAT_TEXTURE_LAYOUT, PHOSPHOR_GLOW, glowShadow, MAX_QUESTION, initialChat, ask, settle, createModes, chatMode} from './chat-logic.js';
+import {CHAT_COLORS, CHAT_NOTICE, CHAT_TEXTURE_LAYOUT, PHOSPHOR_GLOW, glowShadow, MAX_QUESTION, initialChat, ask, settle, createModes, chatMode} from './chat-logic.js';
 import {createChatClient} from './chat-client.js';
 import {CHAT_ANSWERS} from './chat-answers.js';
 import {CHAT_ENDPOINT, CHAT_PRIVACY_URL} from './site-config.js';
@@ -10,7 +10,6 @@ import {CHAT_ENDPOINT, CHAT_PRIVACY_URL} from './site-config.js';
 export const CHAT_FONT = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace";
 const GREETING = ['Hi, ich bin Benedikt.', 'Stelle mir eine Frage.'];   // Wortlaut aus static-cms/start.html
 const PROMPT = 'C:\\BP-SOLUTIONS>';
-const NOTICE = 'Hier antwortet ein KI-Assistent (Claude) in meinem Namen. Er kann sich irren. Gib bitte keine persönlichen Daten ein.';
 const TYPE_STEP = 2, TYPE_DELAY = 12;                                   // wie start.html: zwei Zeichen alle 12 ms
 
 export function drawChatTexture(g, w, h) {
@@ -50,8 +49,8 @@ function createChatView({reduced, client, root}) {
   let state = initialChat(), typing = null;
   const scroll = el('div', {className: 'term-scroll'});
   const greet = el('div', {className: 'term-greet'}, el('p', {className: 'term-h', textContent: GREETING[0]}), el('p', {textContent: GREETING[1]}));
-  const privacy = el('a', {href: CHAT_PRIVACY_URL, textContent: 'Datenschutz'});
-  const notice = el('p', {className: 'term-notice'}, `${NOTICE} `, privacy);
+  const privacy = el('a', {href: CHAT_PRIVACY_URL, textContent: CHAT_NOTICE.link});
+  const notice = el('p', {className: 'term-notice'}, `${CHAT_NOTICE.text} · `, privacy);
   const demo = el('p', {className: 'term-demo', hidden: client.mode !== 'demo', textContent: 'VORFÜHRMODUS · Antworten auf freie Fragen sind nur Beispiele.'});
   const log = el('ol', {className: 'term-log'});
   log.setAttribute('aria-live', 'polite'); log.setAttribute('aria-label', 'Verlauf');

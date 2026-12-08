@@ -1,6 +1,7 @@
 """Block B 'Rueckwand' (nur mit build_room.py --rueckwand, aufgerufen aus back_wall.add_back_wall).
 
 B2 Erinnerungsstuecke auf dem oberen Wandregal: Globus, Sucherkamera, Oldtimer-Modell, Bulle und Baer (Messing).
+   Paket K: Stern im Ring auf Holzsockel ('bw_star_ring', 'bw_star_points' beweglich, 'bw_star_sockel' gebacken).
 B5 Lochwand als Hobby-Ecke: Fanschal Rot/Weiss mit 'LFC', Medaille, Schluesselbund, Gamepad, Kappe (Kopfhoerer, Glaeser bleiben).
 B2b Haengepflanzen an den Regalenden (foliage.py) und zwei kleine bluehende Toepfe.
 B6 Leiste fuer den warmen Lichtstreifen hinter den Monitoren (das Licht selbst entsteht nur beim Backen, bake_light_moods).
@@ -10,6 +11,7 @@ Alles low-poly, neue Objekte mit Praefix bw_, leicht schief (fester Seed), nicht
 import math
 import random
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -57,6 +59,30 @@ def add_block_b(ctx, root, k):
     for i, (az, el, s) in enumerate(((-.6, .35, (.030, .022, .008)), (.5, -.1, (.024, .030, .008)), (1.9, .55, (.026, .018, .008)))):
         d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))   # -y = zum Raum
         blob('bw_globe_land', s, c + d * .052, M['leaf'], g, rot=d.to_track_quat('Z', 'Y').to_euler())
+
+    # ── Paket K: Stern im Ring auf rundem Holzsockel (ohne Text, nicht anklickbar). Stern beweglich (Chrom im Browser),
+    #    Sockel gebacken. Ring 7,9 cm hoch, Sockel 5 cm Durchmesser.
+    M['bw_chrome'] = mat('bw_chrome', (.8, .8, .82), .15)
+    sx, base_h = -1.03 * k, .018
+    cyl('bw_star_sockel', .025, base_h, (sx, SHELF_Y, SHELF_TOP + base_h / 2), M['bw_walnut'], root, verts=24)
+    ring_r, tube = .036, .0035
+    c = Vector((sx, SHELF_Y, SHELF_TOP + base_h + ring_r + tube))
+    torus('bw_star_ring', c, ring_r, tube, M['bw_chrome'], root, (math.pi / 2, 0, 0), segs=(32, 8))
+    bm = bmesh.new()
+    for i in range(3):                                   # drei Zacken: oben, links unten, rechts unten
+        a = math.pi / 2 + i * 2 * math.pi / 3
+        d, n = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
+        tip = bm.verts.new(d * (ring_r - tube))
+        left, right = bm.verts.new(-d * .004 + n * .0085), bm.verts.new(-d * .004 - n * .0085)
+        front, back = bm.verts.new(Vector((0, -.0045, 0))), bm.verts.new(Vector((0, .0045, 0)))
+        for face in ((tip, left, front), (tip, front, right), (tip, right, back), (tip, back, left), (left, back, right, front)):
+            bm.faces.new(face)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('bw_star_points'); bm.to_mesh(me); bm.free()
+    star = bpy.data.objects.new('bw_star_points', me)
+    bpy.context.scene.collection.objects.link(star)
+    star.location = c
+    finish(star, M['bw_chrome'], root)
 
     # ── B2 Sucherkamera (generisch), schraeg, damit das Objektiv im Profil zu sehen ist ──
     g = group('bw_camera', (-.58 * k, SHELF_Y - .01, SHELF_TOP), rot_z=28 * DEG + tilt(), parent=root)
@@ -185,7 +211,9 @@ def add_plants(ctx, root, k):
                            (.085, .22), (.0, .16), (-.04, .12)):
             start = Vector((x + dx * side, 2.515 - rng.uniform(0, .012), SHELF_TOP + .095))
             f.vine(start, length, rng, (0, 1, 2), out=Vector((0, -1.9, 0)), leaf_len=(.095, .045), dark_share=.3)
-        f.build('bw_ivy', leaves, root)
+        ivy = f.build('bw_ivy', leaves, root)
+        if side < 0:      # C1: Ranken 2 cm vom Fensterrand weg, sonst stechen Blaetter oben durch den Vorhang (gemessen ab 1,5 cm frei)
+            ivy.location.x += .02
     # Bluehende Toepfe: Orange/Gelb zwischen Vase und Auto, Magenta neben der linken Pflanze
     for x, blooms in ((.275 * k, ('bw_bloom_orange', 'bw_bloom_yellow')), (-1.607 * k, ('bw_bloom_magenta', 'bw_bloom_magenta'))):
         rng = random.Random(int(abs(x) * 1000))

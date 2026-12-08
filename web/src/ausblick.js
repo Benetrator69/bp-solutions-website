@@ -1,8 +1,12 @@
-// Ausblick: Standard seit W1 ist das Achensee-Panorama für beide Fenster; ?ausblick=alt bringt die alte Landschaft zurück.
+// Ausblick: Standard seit Teil A ist das Foto (landscape-photo.js); ?ausblick=shader das gerechnete Achensee-Panorama, ?ausblick=alt die alte Landschaft.
 // Hier nur die reine Rechenlogik (Schalter, Sonnenbahn, Morgen/Abend), der Shader liegt in landscape-achensee.js.
 // Winkel wie im Shader: az = atan(x, -z), also 0 = Rückwand, +π/2 = rechtes Fenster (Alpen), −π/2 = linkes Fenster (See).
 
-export const ausblickMode = (search = location.search) => (new URLSearchParams(search).get('ausblick') === 'alt' ? null : 'achensee');
+// Teil A: Standard ist das Foto; ?ausblick=shader zeigt die gerechnete Achensee-Landschaft, ?ausblick=alt die alte.
+export const ausblickMode = (search = location.search) => {
+  const v = new URLSearchParams(search).get('ausblick');
+  return v === 'alt' ? null : v === 'shader' ? 'achensee' : 'foto';
+};
 
 const RISE = 5.8, SET = 19.4;              // Stunden, grob passend zu daylight/warmth aus time.js
 const RISE_AZ = 1.55, SWEEP = 2.6;         // Aufgang rechts über den Alpen, Untergang über dem See links

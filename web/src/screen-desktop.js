@@ -3,11 +3,13 @@
 // Tabs als schlichte Pillen auf Nussholz, ein neutrales ×, keine Ampel, keine Markenzeichen.
 // Raumtextur und HTML-Nahansicht teilen Maße (desktop-logic.js: LAYOUT, browser-logic.js: BROWSER_LAYOUT) und Zeichenfunktionen.
 import {PROJECTS, SIDE_ITEMS, LAYOUT, clockText, minuteKey, nameLines, iconSource, rng, ridgeline} from './desktop-logic.js';
-import {BROWSER_TABS, BROWSER_LAYOUT, initialBrowser, browserStep, tabMove, addressText, frameWidth, frameFit} from './browser-logic.js';
+import {BEATS_TAB, POSTS_TAB, BROWSER_TABS, BROWSER_LAYOUT, initialBrowser, browserStep, tabMove, addressText, frameWidth, frameFit} from './browser-logic.js';
 import {PHONE_APPS, demoTarget, demoNote} from './phone-logic.js';
 import {checkDemo, demoFrame, onFrameEscape, unloadFrame, LOAD_MS} from './demo-frame.js';
-import {APP_ICONS, APP_DEMOS, DEMO_ORIGINS, SIMPLE_VERSION_URL} from './site-config.js';
+import {APP_ICONS, APP_DEMOS, DEMO_ORIGINS, SIMPLE_VERSION_URL, POSTS_ENDPOINT} from './site-config.js';
+import {fetchPosts} from './posts-client.js';
 import {roundRect, drawAppIcon, drawSideIcon, iconImage} from './icons.js';
+import {drawBeats, drawBeatsWave, drawBeatsIcon, createBeatsPanel, wavePoints} from './beats-view.js';
 
 const SERIF = "'Fraunces', Georgia, serif", SANS = "'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const C = {cream: '#FBEBD0', paper: '#FBF3E2', ink: '#2B2623', walnut: '#5A3A22', night: '#1E2440', fir: '#23463A', turq: '#2FA6A0', sun: '#F5C542', magenta: '#C9457A', wine: '#6E2233'};
@@ -91,7 +93,17 @@ function fitText(g, text, max) {
   let t = text; while (t.length > 1 && g.measureText(`${t}…`).width > max) t = t.slice(0, -1);
   return `${t}…`;
 }
-export function drawDesktop(g, {date, background, images = {}, active = BROWSER_TABS[0].id, address = ''}) {
+// Symbol „Beiträge“: Blatt mit Zeilen
+function drawPostsIcon(g, x, y, s) {
+  g.save();
+  roundRect(g, x, y, s, s, s * 0.22); g.fillStyle = C.fir; g.fill();
+  roundRect(g, x + s * 0.2, y + s * 0.16, s * 0.6, s * 0.68, s * 0.06); g.fillStyle = C.cream; g.fill();
+  g.fillStyle = C.wine; g.fillRect(x + s * 0.28, y + s * 0.26, s * 0.44, s * 0.09);
+  g.fillStyle = C.ink;
+  for (const [k, w] of [[0, 0.44], [1, 0.44], [2, 0.3]]) g.fillRect(x + s * 0.28, y + s * (0.44 + k * 0.11), s * w, s * 0.045);
+  g.restore();
+}
+export function drawDesktop(g, {date, background, images = {}, active = BROWSER_TABS[0].id, address = '', open = true, beats = null}) {
   const L = LAYOUT, T = L.type, B = BROWSER_LAYOUT, s = g.canvas.width / L.w;
   g.save(); g.scale(s, s);
   g.drawImage(background, 0, 0, L.w, L.h);
@@ -108,40 +120,54 @@ export function drawDesktop(g, {date, background, images = {}, active = BROWSER_
     });
   });
   // Browserfenster: Nussholz-Kopf mit Tab-Pillen, Papier darunter
-  const W = B.window, project = PROJECTS.find(p => p.id === active) ?? PROJECTS[0];
-  g.save(); g.shadowColor = 'rgba(30,36,64,0.35)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
-  roundRect(g, W.x, W.y, W.w, W.h, 18); g.fillStyle = C.paper; g.fill(); g.restore();
-  g.save(); roundRect(g, W.x, W.y, W.w, W.h, 18); g.clip();
-  g.fillStyle = C.walnut; g.fillRect(W.x, W.y, W.w, B.address.y - W.y - 6);
-  g.restore();
-  g.textBaseline = 'middle'; g.textAlign = 'left';
-  BROWSER_TABS.forEach((tab, i) => {
-    const r = B.tabs[i], on = tab.id === active, p = PROJECTS.find(x => x.id === tab.id);
-    g.fillStyle = on ? C.paper : 'rgba(251,235,208,0.16)'; pill(g, r.x, r.y, r.w, r.h);
-    drawAppIcon(g, p, r.x + 12, r.y + 11, r.h - 22, images[p.id]);
-    g.font = `500 ${B.type.tab}px ${SANS}`; g.fillStyle = on ? C.ink : C.cream;
-    g.fillText(fitText(g, TAB_LABEL[tab.id] ?? tab.name, r.w - r.h - 18), r.x + r.h + 4, r.y + r.h / 2 + 1);
-  });
-  const xb = B.close;                                                     // neutrales Schließen-Zeichen
-  g.strokeStyle = C.cream; g.lineWidth = 3; roundRect(g, xb.x, xb.y, xb.w, xb.h, 10); g.stroke();
-  g.lineCap = 'round'; g.beginPath(); g.moveTo(xb.x + 15, xb.y + 15); g.lineTo(xb.x + 29, xb.y + 29); g.moveTo(xb.x + 29, xb.y + 15); g.lineTo(xb.x + 15, xb.y + 29); g.stroke();
-  // Adresszeile mit zwei Knöpfen
-  const A = B.address, btnW = [150, 300], gap = 12, aw = A.w - btnW[0] - btnW[1] - 2 * gap;
-  g.fillStyle = '#EFE2C8'; pill(g, A.x, A.y + 4, aw, A.h - 8);
-  g.font = `400 ${B.type.address}px ${SANS}`; g.fillStyle = '#5A4A3B';
-  g.fillText(fitText(g, address, aw - 40), A.x + 22, A.y + A.h / 2 + 1);
-  g.textAlign = 'center'; g.font = `500 ${B.type.address - 2}px ${SANS}`;
-  let bx = A.x + aw + gap;
-  ['Neu laden', 'Auf dem Handy ansehen'].forEach((label, k) => {
-    g.strokeStyle = C.walnut; g.lineWidth = 2; roundRect(g, bx, A.y + 4, btnW[k], A.h - 8, (A.h - 8) / 2); g.stroke();
-    g.fillStyle = C.walnut; g.fillText(label, bx + btnW[k] / 2, A.y + A.h / 2 + 1); bx += btnW[k] + gap;
-  });
-  // Ruhige Vorschau des aktiven Tabs (ein echtes iframe lässt sich nicht in die Textur zeichnen)
-  const R = B.content, size = 190;
-  g.fillStyle = '#F4E9D3'; roundRect(g, R.x, R.y, R.w, R.h, 12); g.fill();
-  drawAppIcon(g, project, R.x + (R.w - size) / 2, R.y + 54, size, images[project.id]);
-  g.fillStyle = C.ink; g.font = `400 ${B.type.preview}px ${SERIF}`; g.fillText(project.name, R.x + R.w / 2, R.y + 54 + size + 52);
-  g.fillStyle = '#6B5A4B'; g.font = `400 ${B.type.hint}px ${SANS}`; g.fillText('Zum Ausprobieren den Monitor anklicken', R.x + R.w / 2, R.y + 54 + size + 104);
+  if (open) {
+    const W = B.window, isBeats = active === BEATS_TAB.id;
+    g.save(); g.shadowColor = 'rgba(30,36,64,0.35)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+    roundRect(g, W.x, W.y, W.w, W.h, 18); g.fillStyle = C.paper; g.fill(); g.restore();
+    g.save(); roundRect(g, W.x, W.y, W.w, W.h, 18); g.clip();
+    g.fillStyle = C.walnut; g.fillRect(W.x, W.y, W.w, B.address.y - W.y - 6);
+    g.restore();
+    g.textBaseline = 'middle'; g.textAlign = 'left';
+    BROWSER_TABS.forEach((tab, i) => {
+      const r = B.tabs[i], on = tab.id === active, p = PROJECTS.find(x => x.id === tab.id);
+      g.fillStyle = on ? C.paper : 'rgba(251,235,208,0.16)'; pill(g, r.x, r.y, r.w, r.h);
+      if (p) drawAppIcon(g, p, r.x + 12, r.y + 11, r.h - 22, images[p.id]); else (tab.id === POSTS_TAB.id ? drawPostsIcon : drawBeatsIcon)(g, r.x + 12, r.y + 11, r.h - 22);
+      g.font = `500 ${B.type.tab}px ${SANS}`; g.fillStyle = on ? C.ink : C.cream;
+      g.fillText(fitText(g, TAB_LABEL[tab.id] ?? tab.name, r.w - r.h - 18), r.x + r.h + 4, r.y + r.h / 2 + 1);
+    });
+    const xb = B.close;                                                     // neutrales Schließen-Zeichen
+    g.strokeStyle = C.cream; g.lineWidth = 3; roundRect(g, xb.x, xb.y, xb.w, xb.h, 10); g.stroke();
+    g.lineCap = 'round'; g.beginPath(); g.moveTo(xb.x + 15, xb.y + 15); g.lineTo(xb.x + 29, xb.y + 29); g.moveTo(xb.x + 29, xb.y + 15); g.lineTo(xb.x + 15, xb.y + 29); g.stroke();
+    if (isBeats) drawBeats(g, B.player, beats ?? {state: {track: 1, playing: false, error: false}});
+    else if (active === POSTS_TAB.id) {
+      const R = B.content, A = B.address, size = 190;
+      g.fillStyle = '#EFE2C8'; pill(g, A.x, A.y + 4, A.w, A.h - 8);
+      g.font = `400 ${B.type.address}px ${SANS}`; g.fillStyle = '#5A4A3B'; g.fillText(fitText(g, address, A.w - 40), A.x + 22, A.y + A.h / 2 + 1);
+      g.textAlign = 'center';
+      g.fillStyle = '#F4E9D3'; roundRect(g, R.x, R.y, R.w, R.h, 12); g.fill();
+      drawPostsIcon(g, R.x + (R.w - size) / 2, R.y + 54, size);
+      g.fillStyle = C.ink; g.font = `400 ${B.type.preview}px ${SERIF}`; g.fillText(POSTS_TAB.name, R.x + R.w / 2, R.y + 54 + size + 52);
+      g.fillStyle = '#6B5A4B'; g.font = `400 ${B.type.hint}px ${SANS}`; g.fillText('Zum Lesen den Monitor anklicken', R.x + R.w / 2, R.y + 54 + size + 104);
+    } else {
+      // Adresszeile mit zwei Knöpfen
+      const A = B.address, btnW = [150, 300], gap = 12, aw = A.w - btnW[0] - btnW[1] - 2 * gap;
+      g.fillStyle = '#EFE2C8'; pill(g, A.x, A.y + 4, aw, A.h - 8);
+      g.font = `400 ${B.type.address}px ${SANS}`; g.fillStyle = '#5A4A3B';
+      g.fillText(fitText(g, address, aw - 40), A.x + 22, A.y + A.h / 2 + 1);
+      g.textAlign = 'center'; g.font = `500 ${B.type.address - 2}px ${SANS}`;
+      let bx = A.x + aw + gap;
+      ['Neu laden', 'Auf dem Handy ansehen'].forEach((label, k) => {
+        g.strokeStyle = C.walnut; g.lineWidth = 2; roundRect(g, bx, A.y + 4, btnW[k], A.h - 8, (A.h - 8) / 2); g.stroke();
+        g.fillStyle = C.walnut; g.fillText(label, bx + btnW[k] / 2, A.y + A.h / 2 + 1); bx += btnW[k] + gap;
+      });
+      // Ruhige Vorschau des aktiven Tabs (ein echtes iframe lässt sich nicht in die Textur zeichnen)
+      const R = B.content, size = 190, project = PROJECTS.find(p => p.id === active) ?? PROJECTS[0];
+      g.fillStyle = '#F4E9D3'; roundRect(g, R.x, R.y, R.w, R.h, 12); g.fill();
+      drawAppIcon(g, project, R.x + (R.w - size) / 2, R.y + 54, size, images[project.id]);
+      g.fillStyle = C.ink; g.font = `400 ${B.type.preview}px ${SERIF}`; g.fillText(project.name, R.x + R.w / 2, R.y + 54 + size + 52);
+      g.fillStyle = '#6B5A4B'; g.font = `400 ${B.type.hint}px ${SANS}`; g.fillText('Zum Ausprobieren den Monitor anklicken', R.x + R.w / 2, R.y + 54 + size + 104);
+    }
+  }
   // Leiste mit Uhr und drei dekorativen Punkten
   g.textBaseline = 'alphabetic';
   g.fillStyle = 'rgba(30,36,64,0.9)'; g.fillRect(0, L.h - L.bar, L.w, L.bar);
@@ -156,7 +182,7 @@ const el = (tag, props = {}, ...children) => { const n = Object.assign(document.
 const attrs = (node, values) => { for (const [k, v] of Object.entries(values)) node.setAttribute(k, v); return node; };
 const pct = (v, total) => `${(v / total * 100).toFixed(3)}%`;
 function placeBox(node, b) { Object.assign(node.style, {left: pct(b.x, LAYOUT.w), top: pct(b.y, LAYOUT.h), width: pct(b.w, LAYOUT.w), height: pct(b.h, LAYOUT.h)}); }
-export function createDesktopScreen({now = () => new Date(), openApp = () => {}, focusThing = () => {}, close = () => {}, base = location.href, dev = false} = {}) {
+export function createDesktopScreen({now = () => new Date(), openApp = () => {}, focusThing = () => {}, close = () => {}, base = location.href, dev = false, beats = null, small = false, onMusic = () => {}} = {}) {
   const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.height = 720;
   const g = canvas.getContext('2d');
   const background = document.createElement('canvas'); background.width = 1280; background.height = 720;
@@ -165,11 +191,20 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
   let state = initialBrowser(), shownMinute = null, timeNode = null;
   function redraw(date = now()) {
     shownMinute = minuteKey(date);
-    drawDesktop(g, {date, background, images, active: state.active, address: addressText(state.active, APP_DEMOS, base)});
+    drawDesktop(g, {date, background, images, active: state.active, open: state.open, address: addressText(state.active, APP_DEMOS, base), beats: beats && {state: beats.state}});
     if (timeNode) { timeNode.textContent = clockText(date); timeNode.dateTime = date.toISOString(); }
     listeners.forEach(fn => fn());
   }
   redraw();
+  // Teil B: Welle auf der Raumtextur nur im Wellenbereich neu zeichnen, höchstens 10× pro s, nur wenn sie zu sehen ist.
+  const waveBuf = new Float32Array(2048);
+  setInterval(() => {
+    if (small || matchMedia('(prefers-reduced-motion: reduce)').matches || !beats?.state.playing || !state.open || state.active !== BEATS_TAB.id) return;
+    if (!beats.wave(waveBuf)) return;
+    const s = g.canvas.width / LAYOUT.w; g.save(); g.scale(s, s); drawBeatsWave(g, BROWSER_LAYOUT.player, wavePoints(waveBuf)); g.restore();
+    listeners.forEach(fn => fn());
+  }, 100);
+  beats?.subscribe(() => redraw());
   Promise.all(['400 40px Fraunces', '500 30px Figtree', '400 24px Figtree'].map(f => document.fonts?.load(f))).then(() => redraw()).catch(() => {});
   for (const p of PROJECTS) {                                             // echte Icon-Dateien, sobald in site-config.js eingetragen
     const src = iconSource(p.id, APP_ICONS);
@@ -181,7 +216,8 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
     return src ? el('img', {src, alt: '', width: size, height: size}) : iconImage((c, n) => drawAppIcon(c, p, n * 0.04, n * 0.04, n * 0.92), size);
   };
 
-  let root = null, tabs = [], panel = null, address = null, note = null, run = null, open = false;
+  let reloadButton = null, phoneButton = null;
+  let root = null, win = null, addressbar = null, projectsButton = null, tabs = [], panel = null, address = null, note = null, run = null, open = false;
   function build() {
     root = el('div', {className: 'lofi'});
     const bg = el('img', {className: 'lofi-bg', src: background.toDataURL('image/jpeg', 0.86), alt: ''});
@@ -194,15 +230,16 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
         ? el('a', {className: 'lofi-sym', href: SIMPLE_VERSION_URL}, icon, name)
         : el('button', {className: 'lofi-sym', type: 'button'}, icon, name);
       if (item.thing) node.addEventListener('click', () => focusThing(item.thing));
+      if (item.window) { projectsButton = node; node.addEventListener('click', () => step({type: 'projects'})); }
       const li = el('li', {}, node); placeBox(li, LAYOUT.side[i]); side.append(li);
     });
     // Browserfenster: Tab-Leiste (WAI-ARIA Tabs, manuelle Aktivierung: Pfeile bewegen den Fokus, Enter/Leertaste/Klick wählt)
     const list = attrs(el('div', {className: 'lofi-tabs'}), {role: 'tablist', 'aria-label': 'Apps'});
     tabs = BROWSER_TABS.map(tab => {
       const p = PROJECTS.find(x => x.id === tab.id);
-      const b = attrs(el('button', {className: 'lofi-tab', type: 'button', id: `lofi-tab-${tab.id}`, title: `${tab.name}: ${tab.summary}`}, appIcon(p, 64), el('span', {textContent: TAB_LABEL[tab.id] ?? tab.name})),
+      const b = attrs(el('button', {className: 'lofi-tab', type: 'button', id: `lofi-tab-${tab.id}`, title: `${tab.name}: ${tab.summary}`}, p ? appIcon(p, 64) : iconImage((c, n) => (tab.id === POSTS_TAB.id ? drawPostsIcon : drawBeatsIcon)(c, 0, 0, n), 64), el('span', {textContent: TAB_LABEL[tab.id] ?? tab.name})),
         {role: 'tab', 'aria-controls': 'lofi-panel', 'aria-label': tab.name});
-      b.style.setProperty('--app', p.color);
+      b.style.setProperty('--app', p?.color ?? '#000');
       b.addEventListener('click', () => select(tab.id));
       list.append(b);
       return b;
@@ -213,18 +250,19 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
       if (next === null) return;
       e.preventDefault(); tabs.forEach((t, k) => { t.tabIndex = k === next ? 0 : -1; }); tabs[next].focus();
     });
-    const x = attrs(el('button', {className: 'lofi-x', type: 'button', textContent: '×'}), {'aria-label': 'Browser schließen, zurück zum Raum'});
-    x.addEventListener('click', () => close());
+    const x = attrs(el('button', {className: 'lofi-x', type: 'button', textContent: '×'}), {'aria-label': 'Browserfenster schließen'});
+    x.addEventListener('click', () => (matchMedia('(max-width: 650px)').matches ? close() : step({type: 'close'})));   // Handy: keine Desktopsymbole
     address = attrs(el('output', {className: 'lofi-address'}), {'aria-label': 'Adresse'});
-    const reload = el('button', {className: 'lofi-btn', type: 'button', textContent: 'Neu laden'});
+    const reload = reloadButton = el('button', {className: 'lofi-btn', type: 'button', textContent: 'Neu laden'});
     reload.addEventListener('click', () => load(state.active));
-    const toPhone = el('button', {className: 'lofi-btn primary', type: 'button', textContent: 'Auf dem Handy ansehen'});
+    const toPhone = phoneButton = el('button', {className: 'lofi-btn primary', type: 'button', textContent: 'Auf dem Handy ansehen'});
     toPhone.addEventListener('click', () => openApp(state.active));
     panel = attrs(el('div', {className: 'lofi-panel', id: 'lofi-panel'}), {role: 'tabpanel', tabindex: '-1'});
     note = el('p', {className: 'lofi-note', hidden: true});
-    const win = el('section', {className: 'lofi-browser'},
+    addressbar = el('div', {className: 'lofi-addressbar'}, address, reload, toPhone);
+    win = el('section', {className: 'lofi-browser'},
       el('div', {className: 'lofi-tabbar'}, list, x),
-      el('div', {className: 'lofi-addressbar'}, address, reload, toPhone),
+      addressbar,
       panel, note);
     win.setAttribute('aria-label', 'Browser mit den Apps');
     placeBox(win, BROWSER_LAYOUT.window);
@@ -241,12 +279,25 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
   // Tab-Zustand in die Seite übertragen (ohne zu laden)
   function show() {
     if (!root) return;
+    win.hidden = !state.open;
+    addressbar.hidden = state.active === BEATS_TAB.id;
+    reloadButton.hidden = phoneButton.hidden = state.active === POSTS_TAB.id;
     tabs.forEach((t, k) => {
       const on = BROWSER_TABS[k].id === state.active;
       t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; t.classList.toggle('active', on);
     });
     address.value = addressText(state.active, APP_DEMOS, base) || 'keine Adresse';
     panel.setAttribute('aria-labelledby', `lofi-tab-${state.active}`);
+  }
+  // Paket K: Fenster öffnen/schließen. Geschlossen: Demo entladen, Fokus auf „Projekte“. Geöffnet: aktiven Tab laden.
+  function step(action) {
+    const next = browserStep(state, action);
+    if (next === state) return;
+    const opened = next.open && !state.open, changed = next.active !== state.active;
+    state = next; show(); redraw();
+    if (!state.open) { unload(); panel.replaceChildren(); setNote(null); projectsButton?.focus(); return; }
+    if ((opened || changed) && open) load(state.active);   // Panel folgt dem Zustand, auch bei „Projekte“ mit LoFi im offenen Fenster
+    if (opened) tabs.find(t => t.tabIndex === 0)?.focus();
   }
   function select(id) {
     const next = browserStep(state, {type: 'select', id});
@@ -283,9 +334,40 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
       el('p', {className: 'lofi-ph-lead', textContent: 'Die Demo antwortet gerade nicht.'}), el('p', {textContent: 'Später noch einmal versuchen.'}), retry)));
     panel.dataset.view = 'error';
   }
+  // Teil E: Liste der Blog-Einträge. Texte nur als textContent; Adressen sind in posts-client.js auf http(s) geprüft.
+  async function loadPosts() {
+    const mine = run = {id: POSTS_TAB.id, abort: new AbortController(), timer: 0};
+    const status = line => el('p', {className: 'lofi-ph-lead', textContent: line});
+    const box = (...children) => el('div', {className: 'lofi-posts'}, ...children);
+    const link = (href, props, ...children) => el('a', {href, target: '_blank', rel: 'noopener noreferrer', ...props}, ...children);
+    panel.replaceChildren(attrs(box(status('Beiträge werden geladen …')), {role: 'status'})); panel.dataset.view = 'posts'; setNote(null);
+    const result = await fetchPosts({endpoint: POSTS_ENDPOINT, base, signal: mine.abort.signal});
+    if (run !== mine) return;
+    if (!result.ok) {
+      const retry = el('button', {className: 'lofi-btn primary', type: 'button', textContent: 'Erneut versuchen'});
+      retry.addEventListener('click', () => load(POSTS_TAB.id));
+      panel.replaceChildren(box(status('Die Beiträge laden gerade nicht.'), retry, link(new URL('/blog/', base).href, {textContent: 'Zum Blog →'})));
+      return;
+    }
+    if (!result.items.length) { panel.replaceChildren(box(status('Noch keine Beiträge.'))); return; }
+    const entry = i => el('li', {}, link(i.url, {},
+      el('strong', {textContent: i.title}),
+      el('small', {textContent: [i.date, i.source].filter(Boolean).join(' · ')}),
+      ...(i.preview ? [el('span', {textContent: i.preview})] : [])));
+    panel.replaceChildren(box(el('ul', {}, ...result.items.map(entry))));
+  }
+
   async function load(id) {
     if (!panel) return;
+    if (id === BEATS_TAB.id) {   // Teil B: Player statt Demo; die Musik läuft unabhängig vom Panel weiter
+      unload(); setNote(null);
+      const view = createBeatsPanel(beats, {reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onPlay: onMusic});
+      panel.replaceChildren(view.node); panel.dataset.view = 'beats';
+      run = {id, abort: new AbortController(), timer: 0, stop: view.stop};
+      return;
+    }
     unload();
+    if (id === POSTS_TAB.id) { loadPosts(); return; }
     const target = demoTarget(id, APP_DEMOS, base, DEMO_ORIGINS);
     if (target.type === 'placeholder') { placeholder(id, target.reason); return; }
     const mine = run = {id, abort: new AbortController(), timer: 0};
@@ -320,8 +402,8 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
   return {
     id: 'projects', title: 'Projekte', kicker: 'AM MONITOR', canvas, build,
     onTexture: fn => listeners.add(fn),
-    enter() { open = true; show(); load(state.active); },
-    focusFirst: () => tabs.find(t => t.tabIndex === 0)?.focus({preventScroll: true}),
+    enter() { open = true; state = browserStep(state, {type: 'open'}); show(); redraw(); load(state.active); },
+    focusFirst: () => (state.open ? tabs.find(t => t.tabIndex === 0) : projectsButton)?.focus({preventScroll: true}),
     handleEscape: () => false,
     onClose: () => { open = false; unload(); panel?.replaceChildren(); },
     // Uhr: nur neu zeichnen, wenn sich die Minute geändert hat.

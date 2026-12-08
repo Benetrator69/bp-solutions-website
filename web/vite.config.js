@@ -5,8 +5,15 @@ const values = {SIMPLE_VERSION_URL, IMPRESSUM_URL, DATENSCHUTZ_URL, SITE_TITLE, 
 // W11: Nur im Entwicklungsserver und nur, wenn TIPS_PROXY gesetzt ist (z. B. http://127.0.0.1:8099): /api/public/tips/
 // an den lokal gestarteten Tipps-Vermittler weiterreichen (Ende-zu-Ende-Test, server/tips/README.md). Nur 127.0.0.1.
 const tipsProxy = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.TIPS_PROXY ?? '') ? process.env.TIPS_PROXY : null;
+// Leseliste: Nur im Entwicklungsserver und nur, wenn READING_PROXY gesetzt ist (z. B. http://127.0.0.1:8090, der lokale PHP-Server der
+// schlichten Version): /api/public/leseliste/ dorthin weiterreichen (site/lokal/leseliste_raum_pruefen.mjs). Nur 127.0.0.1.
+const readingProxy = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.READING_PROXY ?? '') ? process.env.READING_PROXY : null;
+const proxy = {
+  ...(tipsProxy ? {'/api/public/tips': {target: tipsProxy, changeOrigin: false}} : {}),
+  ...(readingProxy ? {'/api/public/leseliste': {target: readingProxy, changeOrigin: false}} : {}),
+};
 export default {
-  ...(tipsProxy ? {server: {proxy: {'/api/public/tips': {target: tipsProxy, changeOrigin: false}}}} : {}),
+  ...(Object.keys(proxy).length ? {server: {proxy}} : {}),
   plugins: [{
     // Nur Entwicklungsserver: lokale App-Demos unter /demos/<app>/ liefern ihre eigene
     // index.html statt der Raum-Startseite. Apache macht das auf dem Server von selbst.

@@ -63,6 +63,7 @@ node --test site/lokal/tests                 # Daten, Lebenslauf-PDF, Projektsei
 for t in site/lokal/tests/*.php; do php "$t"; done   # Router, PDF, Blog (Markdown, DB, Admin über HTTP), Seitenrahmen
 node site/lokal/kontakt_pruefen.mjs "$SP/mail.log"   # Kontaktformular im Browser bis in die Mail-Datei
 node site/lokal/statistik_pruefen.mjs        # Besucherstatistik: Raum und schlichte Version senden nichts an eine Statistik (RAUM=… für den gebauten Raum)
+RAUM=http://127.0.0.1:5199/ node site/lokal/leseliste_raum_pruefen.mjs [Bilderordner]   # Leseliste im Raum (Vite mit READING_PROXY=http://127.0.0.1:8090 auf 5199, Prüf-Chrome 9346)
 node site/lokal/geteilt.mjs                  # contact-*.js, chat-*.js, server/contact/index.php aus dem Original übernehmen
 node site/lokal/lebenslauf-pdf.mjs           # site/lebenslauf.pdf aus web/src/cv-data.js (Stand des Raums, nicht des CMS)
 node site/lokal/projektbilder.mjs            # Screenshots der Demos als WebP (Server auf 8091 nötig)
@@ -87,3 +88,4 @@ kill "$(cat "$SP/mariadb/mariadbd.pid")"; pkill -f "127.0.0.1:8090"; pkill -f "1
 - `SETUP.md` beschreibt die Installation auf dem Webspace. Den Upload-Ordner stellt `tools/upload/zusammenstellen.sh` zusammen (lädt nichts hoch).
 - Der KI-Chat (`api/public/chat/`) braucht `vendor/` (`composer install`); die schlichte Version nutzt ihn nicht. Der Systemprompt kommt aus `app/chat_persona.local.php` (nicht versioniert); fehlt sie, gilt `app/chat_persona.example.php`.
 - Alle Seiten der schlichten Version sind PHP-Vorlagen (`app/seiten/`, Texte in `app/texte/`, Admin „Texte“). Der Inhalt des Lebenslaufs kommt aus dem Admin „Lebenslauf“ (`app/lebenslauf.php`, Vorgabe `app/lebenslauf_vorgabe.php`); Raum und PDF lesen weiter `web/src/cv-data.js`.
+- Die Leseliste (Empfehlungen: Bücher und Artikel mit Link; Seite /leseliste/, Zettel und Buchrücken im Raum) pflegt der Admin-Bereich „Leseliste“ (app/leseliste.php, ein Baustein in content_blocks); der Raum holt sie zur Laufzeit von /api/public/leseliste/ (im Entwicklungsserver nur mit READING_PROXY).

@@ -40,16 +40,19 @@ LANDSCAPE = ('alps', 'lake', 'pine', 'shore', 'valley', 'star', 'peninsula')
 SCREEN_OBJECTS = ('m_screen', 't_line', 'p_card', 'interactive_phone_screen')   # Bildschirme, im Browser ersetzt/ausgeblendet
 UV_NAME = 'lightmap'
 JPEG_QUALITY = 85        # nur noch Rueckfall ohne cwebp
-WEBP_QUALITY = 85        # R4: WebP (cwebp), siehe save_lightmap
-MOODS_TO_BAKE = ('day', 'dusk', 'night', 'dawn')   # L1: Morgen als vierte Stimmung
+WEBP_QUALITY = 87        # R4: WebP (cwebp), siehe save_lightmap. C2 3: 85 -> 87, weniger Farbbloecke auf den Waenden (+~12 % Groesse)
+MOODS_TO_BAKE = ('day', 'dusk', 'night', 'dawn', 'trueb')   # Teil A: truebes Tageslicht ohne Sonnenflecken
 KNEE_HEADROOM = 6.0      # Befund C: 99,9-%-Wert = 6 * knee (siehe save_lightmap)
 SMOOTH = ('curtain_fold',)   # nur fuers Backen weich schattiert: sonst harte Streifen je Zylinderfacette
+# C1 3: tiefe Falten (Flanken bis 160 Grad zueinander). smart_project schnitt fast jede Flanke zu einer eigenen Insel,
+# schmaler als ein Texel (1,1 cm) -> schwarze Schlitze. Diese Objekte (eine Bahn ohne Naht) werden als eine Insel abgewickelt.
+CONTINUOUS_UV = ('curtain_fold',)   # nur fuer Objekte ganz ohne verborgene Flaechen (sonst zerreisst das getrennte Skalieren die Insel)
 
 # Bewegliche Objekte (Namensanfaenge wie in Blender, ohne .001-Endung). Sie werden NICHT gebacken, werfen in Blender
 # keinen Schatten und kein Streulicht (sonst bliebe ihr Schatten an der alten Stelle zurueck) und bekommen im Browser
 # ein eigenes einfaches Licht aus der gemischten Stimmung (baked-light.js). Die Liste steht in jeder lightmap_*.json.
 # Beispiel: das blaue Buch auf dem Beistelltisch ('books_a'). Weitere Eintraege, z. B. der Stuhl: 'ch_'.
-MOVABLE = ('books_a', 'bw_ivy', 'bw_bloom', 'bw_glass_jar')
+MOVABLE = ('books_a', 'bw_ivy', 'bw_bloom', 'bw_glass_jar', 'bw_star_ring', 'bw_star_points', 'reading_book', 'reading_spine')
 # Bewegliche, die beim Backen trotzdem Schatten werfen (weicher Schatten der Haengepflanzen an der Rueckwand).
 SHADOW_CASTERS = ('bw_ivy', 'bw_bloom')
 # R1 (--huelle) hatte die runden Papierlampen ('globe') hier als beweglich gefuehrt; seit R4 gibt es sie mit --huelle nicht
@@ -119,6 +122,9 @@ def apply_modifiers(objs):
 HIDDEN_SCALE = 0.03      # nie sichtbare Flaechen: 3 % der Kantenlaenge (0,1 % der Flaeche)
 MIN_PX = 8               # Mindestbreite kleiner Objekte im Atlas (zweitkleinste Abmessung), Pixel
 MIN_BOOST = 3.0          # hoechstens dreifache Texeldichte fuer kleine Objekte
+# C2 3: Mindestbreite JEDER sichtbaren Insel (geschaetzte Pixel; die Schaetzung liegt ~25 % ueber der echten Dichte).
+# MIN_PX wirkt je Objekt und greift bei verbundenen Netzen nicht (rug_tassel 2,4 m gross, Fransen 0,3-0,8 Texel breit).
+MIN_ISLAND_PX = 3.0
 PACK_FILL = 0.6          # angenommene Packdichte fuer die Schaetzung der Texeldichte
 PACK_GROUPS = 4          # so viele Teil-Atlanten (siehe make_lightmap_uvs)
 # R4: grosse Flaechen der Huelle (Waende, Decke, Boden) bekommen auf Wunsch mehr Texel je Meter (Faktor auf die Kante).
@@ -144,6 +150,69 @@ def _select_faces(objs, masks):
         bmesh.update_edit_mesh(o.data)
 
 
+def unwrap_one_island(o):
+    """Ein Netz ohne Naehte als eine zusammenhaengende Insel (winkeltreu, Flaechenverzerrung gemessen 0,95..1,3)."""
+    import bmesh
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode='EDIT')
+    bm = bmesh.from_edit_mesh(o.data)
+    for f in bm.faces:
+        f.select = True
+    bmesh.update_edit_mesh(o.data)
+    bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=0.0)   # follow_active_quads verzerrte bis Faktor 20
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def stretch_thin_islands(o, hidden, px_per_unit):
+    """Sichtbare Inseln schmaler als MIN_ISLAND_PX quer zur schmalsten Richtung strecken (nur in dieser Richtung, kostet
+    kaum Atlasflaeche). Sonst blutet Rand bzw. Nachbarinsel hinein (schwarze Raender wie frueher bei den Vorhaengen)."""
+    import bmesh
+    from bpy_extras.bmesh_utils import bmesh_linked_uv_islands
+    from mathutils.geometry import convex_hull_2d
+    me = o.data
+    me.uv_layers.active = me.uv_layers[UV_NAME]
+    uv = me.uv_layers[UV_NAME]
+    u = np.empty(len(me.loops) * 2)
+    uv.data.foreach_get('uv', u)
+    u = u.reshape(-1, 2)
+    starts = np.empty(len(me.polygons), dtype=np.int32)
+    counts = np.empty(len(me.polygons), dtype=np.int32)
+    me.polygons.foreach_get('loop_start', starts)
+    me.polygons.foreach_get('loop_total', counts)
+    stretched = 0
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    # bmesh_linked_uv_islands wie pack_islands; mesh_linked_uv_islands fasste auch Flaechen ohne gemeinsame Kante zusammen
+    islands = [[f.index for f in isl] for isl in bmesh_linked_uv_islands(bm, bm.loops.layers.uv[UV_NAME])]
+    bm.free()
+    for isl in islands:
+        if all(hidden[f] for f in isl):
+            continue
+        loops = np.concatenate([np.arange(starts[f], starts[f] + counts[f]) for f in isl])
+        hit = False
+        for _ in range(4):          # weitere Durchgaenge: Inseln, die auch in anderer Richtung schmal sind (Fransenenden, Haken)
+            p = u[loops]
+            hull = p[convex_hull_2d([tuple(q) for q in p])]
+            width, normal = np.inf, None
+            for e in np.roll(hull, -1, axis=0) - hull:      # schmalste Breite: eine Huellkante liegt an
+                length = math.hypot(*e)
+                if length > 1e-12:
+                    n = np.array((-e[1], e[0])) / length
+                    d = hull @ n
+                    if d.max() - d.min() < width:
+                        width, normal = d.max() - d.min(), n
+            if normal is None or width * px_per_unit >= MIN_ISLAND_PX * 0.999:
+                break
+            k = min(MIN_ISLAND_PX / max(width * px_per_unit, 1e-3), 50.0)
+            u[loops] = p + np.outer(((p - p.mean(0)) @ normal) * (k - 1), normal)
+            hit = True
+        stretched += hit
+    uv.data.foreach_set('uv', u.ravel())
+    return stretched
+
+
 def make_lightmap_uvs(objs, size, ctx):
     from bake_light_moods import hidden_faces
     for o in objs:
@@ -167,6 +236,10 @@ def make_lightmap_uvs(objs, size, ctx):
         bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, area_weight=0.0,
                                  correct_aspect=True, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
+    for o in objs:
+        if o.name.startswith(CONTINUOUS_UV):
+            assert not hidden[o.name].any(), f'{o.name}: CONTINUOUS_UV vertraegt keine verborgenen Flaechen'
+            unwrap_one_island(o)
 
     # Weltflaeche je Objekt (nur sichtbare Flaechen), geschaetzte Texeldichte, Mindestgroesse kleiner Objekte.
     info, vis_total, hid_total = {}, 0.0, 0.0
@@ -213,6 +286,9 @@ def make_lightmap_uvs(objs, size, ctx):
         u = np.empty(len(o.data.loops) * 2)
         uv.data.foreach_get('uv', u)
         uv.data.foreach_set('uv', u * boosts[o.name])
+    stretched = sum(stretch_thin_islands(o, hidden[o.name], density) for o in objs)
+    print('BAKE: %d schmale Inseln auf %.1f px gestreckt' % (stretched, MIN_ISLAND_PX))
+    uv_want = {o.name: face_areas(o, o.data.uv_layers[UV_NAME], visible[o.name])[3] for o in objs}   # mit Streckung
     # Befund C: groesste Objekte reihum auf die Gruppen verteilen (die verschweissten Seitenwaende landeten sonst beide in
     # einer Gruppe; deren Quadrat war nur zu 27 % gefuellt und alle Objekte verloren rund 15 % Texeldichte).
     by_size = sorted(objs, key=lambda o: -info[o.name][0] * boosts[o.name] ** 2)
@@ -232,7 +308,7 @@ def make_lightmap_uvs(objs, size, ctx):
             u = np.empty(len(o.data.loops) * 2)
             uv.data.foreach_get('uv', u)
             uv.data.foreach_set('uv', ((u.reshape(-1, 2) - lo) / ext * 0.98 + 0.01).ravel())
-        want = sum(info[o.name][0] * boosts[o.name] ** 2 for o in grp) + 1e-6
+        want = sum(uv_want[o.name] for o in grp) + 1e-6
         rect_px = size * math.sqrt(1.0 / PACK_GROUPS)
         bpy.ops.object.select_all(action='DESELECT')
         for o in grp:
@@ -297,7 +373,8 @@ def make_lightmap_uvs(objs, size, ctx):
     stats = dict(visible_m2=round(vis_total, 1), hidden_m2=round(hid_total, 1), boosted_objects=int(boosted),
                  objects_below_16_texels=int((texels < 16).sum()), median_texels=round(float(np.median(texels)), 1),
                  visible_atlas_percent=round(float(texels.sum()) / size / size * 100, 1),
-                 shell_texels_per_m2=shell_density, other_texels_per_m2=rest_density, shell_boost=SHELL_BOOST)
+                 shell_texels_per_m2=shell_density, other_texels_per_m2=rest_density, shell_boost=SHELL_BOOST,
+                 stretched_islands=int(stretched))
     print('BAKE: Atlas', stats)
     return stats
 
@@ -570,6 +647,8 @@ def bake_all(here, ctx):
             bpy.data.objects.remove(lo, do_unlink=True)
     for o in objs:
         o.hide_render = False
-    apply_mood(ctx['P'], {k: [] for k in lamps})
+    # C2: Lichtstreifen und Wandleuchte sind tags 0; fuer die GLB aber Leuchtfarbe wie bar_glow/lamp_shade behalten (sonst
+    # exportiert glTF kein emissive, und der Browser koennte sie abends nicht einschalten; die Staerke setzt glow-rules.js).
+    apply_mood({**ctx['P'], 'strip_glow': ctx['P']['bar_glow'], 'sconce_glow': ctx['P']['shade_glow']}, {k: [] for k in lamps})
     scene.cycles.samples, scene.render.use_freestyle = old
     return results

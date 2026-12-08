@@ -5,12 +5,12 @@ import {roomTime} from './time.js';
 
 const at = hour => { const d = new Date(2026, 10, 18, 0, 0, 0); d.setHours(hour); return roomTime(d); };
 
-test('Ausblick: Standard Achensee, ?ausblick=alt bringt die alte Landschaft zurück', () => {
-  assert.equal(ausblickMode(''), 'achensee');
-  assert.equal(ausblickMode('?flaechen=3&ausblick=achensee'), 'achensee');
-  assert.equal(ausblickMode('?view=desk'), 'achensee');
+test('Ausblick: Standard Foto, ?ausblick=shader die gerechnete Achensee-Landschaft, ?ausblick=alt die alte', () => {
+  assert.equal(ausblickMode(''), 'foto');
+  assert.equal(ausblickMode('?view=desk'), 'foto');
+  assert.equal(ausblickMode('?ausblick=irgendwas'), 'foto');
+  assert.equal(ausblickMode('?ausblick=shader'), 'achensee');
   assert.equal(ausblickMode('?ausblick=alt'), null);
-  assert.equal(ausblickMode('?ausblick=irgendwas'), 'achensee');
 });
 
 test('Sonne geht rechts über den Alpen auf und links über dem See unter', () => {

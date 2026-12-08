@@ -1,6 +1,7 @@
 // Lebenslauf-Buch (W6): aufgeschlagene Doppelseite als HTML im Buch-Stil. Inhalt aus cv-data.js, PDF-Knopf nur hier.
 // Die Bewegung des 3D-Buchs (herausgleiten, zum Betrachter drehen) steht in screens.js; hier nur die Seite.
 import {el} from './dom-util.js';
+import {SLIDE_DELAY_MS} from './object-view.js';
 import {CV, cvPages, periodParts, pdfReachable, PDF_PENDING_TEXT} from './cv-data.js';
 import {CV_PDF_URL} from './site-config.js';
 import {mitRueckfrage} from './download-frage.js';
@@ -77,7 +78,7 @@ export function createCvScreen({fetchFn = globalThis.fetch, base = 'http://local
   }
 
   return {
-    id: 'cv', title: 'Lebenslauf', kicker: 'AM REGAL', device: true, delay: 1000, canvas: null, build,
+    id: 'cv', title: 'Lebenslauf', kicker: 'AM REGAL', device: true, delay: SLIDE_DELAY_MS, canvas: null, build,
     onTexture: () => {},
     enter() { page = 0; sync(); check(); },
     focusFirst: () => (root.querySelector('.cv-book').setAttribute('tabindex', '-1'), root.querySelector('.cv-book').focus({preventScroll: true})),

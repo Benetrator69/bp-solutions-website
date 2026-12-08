@@ -17,8 +17,12 @@ body.intro-big #title{top:calc(100dvh - var(--stack) - var(--big));left:calc(var
 body.loading .live{opacity:0}
 .live-dot{width:5px;height:5px;border-radius:50%;background:#dbbe8e}time{font-variant-numeric:tabular-nums;color:var(--gold)}
 
-/* „Schlichte Version“: immer sichtbar, in der Tab-Reihenfolge das Erste */
-.top-access{position:fixed;top:88px;right:var(--edge);z-index:6}
+/* „Schlichte Version“: immer sichtbar, in der Tab-Reihenfolge das Erste; der Ton-Knopf steht im DOM danach, optisch per order links davon */
+.top-access{position:fixed;top:88px;right:var(--edge);z-index:6;display:flex;gap:8px;align-items:center}
+.sound-toggle{order:-1;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:30px;background:var(--glass);color:var(--ink);font:500 13px/1.2 var(--sans);cursor:pointer}
+.sound-toggle:hover{background:var(--gold);color:#29251f}
+.sound-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sound-toggle[aria-pressed=false] .wave{display:none}
 .simple-link{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:30px;background:var(--glass);color:var(--ink);font:500 13px/1.2 var(--sans);text-decoration:none;letter-spacing:.01em}
 .simple-link span{margin-left:4px}
 .skip-room{position:fixed;top:-10rem;left:16px;z-index:20;padding:9px 16px;border-radius:30px;background:var(--gold);color:#29251f;font:500 13px/1.2 var(--sans);text-decoration:none}
@@ -30,6 +34,9 @@ body.loading .live{opacity:0}
 .sr-only ul{list-style:none;margin:0;padding:0}
 #thing-label,#soon-note{position:fixed;left:0;top:0;z-index:4;font:500 12px/1 var(--sans);letter-spacing:.02em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:30px;padding:8px 13px;white-space:nowrap}
 #thing-label{pointer-events:none}
+.tour-label{position:fixed;left:0;top:0;z-index:6;cursor:pointer;font:500 12px/1 var(--sans);letter-spacing:.02em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:30px;padding:8px 13px;white-space:nowrap;animation:tour-in .25s ease-out}
+@keyframes tour-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tour-label{animation:none}}
 #thing-label.focused{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #12151d}
 #thing-label[hidden],#soon-note[hidden]{display:none}
 #soon-note{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;font-weight:400}
@@ -47,6 +54,8 @@ button:hover{background:#ffffff26}button.active:hover{background:#f6e5c5}
 nav.legal{position:fixed;right:var(--edge);bottom:14px;z-index:2;display:flex;gap:16px;font-size:11px}
 nav.legal a{color:#f3e8d2;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 6px #0d0f16,0 0 2px #0d0f16}
 nav.legal a:hover{color:#fff}
+.back-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--stack) - 6px);z-index:2;pointer-events:auto;min-height:44px;padding:10px 18px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px);color:#fff}
+.back-btn[hidden]{display:none}
 button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #12151d}
 .btn{display:inline-block;padding:10px 18px;border-radius:30px;background:var(--gold);color:#29251f;font:500 13px/1.2 var(--sans);text-decoration:none}
 .btn:hover{background:#f6e5c5}
@@ -75,6 +84,7 @@ body.closeup .scrim{opacity:.7}
   .live{top:18px;min-height:36px;padding:0 11px;gap:7px;font-size:10px}
   .top-access{top:62px}
   .simple-link{padding:7px 13px;font-size:12px}
+  .sound-toggle{padding:7px 12px;font-size:12px}
   footer{bottom:34px;flex-direction:column;align-items:stretch;gap:8px}
   #instructions{font-size:13px;max-width:none}
   nav.views{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -104,6 +114,7 @@ body.phone-layout #mood,body.phone-layout .live-dot{display:none}          /* Uh
 body.phone-layout .live{padding:0 13px}
 body.phone-layout .top-access{top:calc(62px + env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
 body.phone-layout .simple-link{min-height:44px;display:inline-flex;align-items:center;padding:0 16px}
+body.phone-layout .sound-toggle{min-height:44px;min-width:44px;justify-content:center}
 body.phone-layout footer{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:calc(48px + env(safe-area-inset-bottom))}
 body.phone-layout #instructions{font-size:12px}
 body.phone-layout nav.legal{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);justify-content:flex-end;gap:0}
@@ -123,7 +134,7 @@ body.phone-layout .notice-actions .btn{min-height:44px;display:inline-flex;align
 .notice-actions .btn{min-height:44px;display:inline-flex;align-items:center}
 /* W9: Tippziele mindestens 44 px auf Touch-Geräten, auch im Querformat (Desktop-Layout) und in den Nahansichten */
 @media(pointer:coarse){
-  nav.views button,.simple-link{min-height:44px}
+  nav.views button,.simple-link,.sound-toggle{min-height:44px}
   .simple-link{display:inline-flex;align-items:center}
   nav.legal a{min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
   #monitor-hud button,.nb-back,.nb-send,.rl-close,.egg-x,.egg-action,.lofi-x,.lofi-btn{min-height:44px;min-width:44px}
@@ -131,13 +142,26 @@ body.phone-layout .notice-actions .btn{min-height:44px;display:inline-flex;align
 /* ---------- N1 Navigation: Ziehen statt Maus-Fangen, Hinweis, Steuerung, Tür ---------- */
 canvas{cursor:grab}
 body.dragging,body.dragging canvas{cursor:grabbing!important}
+/* Maus-Umschauen: kleines Fadenkreuz in der Mitte, größer, wenn es auf ein Ding zeigt */
+body.mouse-captured::after{content:'';position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px rgba(0,0,0,.55);pointer-events:none;z-index:6}
+body.mouse-captured.aim-hit::after{width:18px;height:18px;margin:-9px 0 0 -9px;background:transparent;border:2px solid var(--ink)}
 body:not(.intro-big) #instructions{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
-@media(prefers-reduced-motion:reduce){body:not(.intro-big) #instructions{transition:none}}
+body.hint-again:not(.intro-big) #instructions{opacity:1;visibility:visible;transition:opacity .6s}
+@media(prefers-reduced-motion:reduce){body:not(.intro-big) #instructions,body.hint-again:not(.intro-big) #instructions{transition:none}}
 .controls-btn{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;align-self:flex-end;padding:10px 15px;border:1px solid var(--line);background:var(--glass);border-radius:30px;color:var(--ink);font:500 12px/1.2 var(--sans)}
 .controls-btn kbd{font:500 11px/1 var(--sans);padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--gold)}
 footer{gap:12px}
 .controls-card{position:fixed;z-index:7;right:var(--edge);bottom:110px;width:min(460px,calc(100vw - 2 * var(--edge)));max-height:calc(100dvh - 160px);overflow:auto;padding:16px 18px 14px;background:var(--glass);border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
 .controls-card[hidden]{display:none}
+/* D: Erklärungskarte nach dem Laden (intro-card.js) */
+.intro-wrap{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(10,12,18,.45)}
+.intro-card{width:min(360px,100%);padding:22px 24px 20px;background:var(--glass);border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(14px)}
+.intro-card h2{margin:0 0 14px;font:400 24px/1.15 var(--serif);letter-spacing:-.01em}
+.intro-card ul{margin:0 0 18px;padding:0;list-style:none;font:400 15px/1.5 var(--sans)}
+.intro-card li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
+.intro-card li svg{flex:none;color:var(--gold)}
+.intro-card li:first-child{border-top:0}
+.intro-go{width:100%;min-height:44px;border:0;border-radius:30px;background:var(--gold);color:#1b1e28;font:500 15px/1 var(--sans);cursor:pointer}
 .controls-card h2{margin:0 0 10px;font:400 22px/1.2 var(--serif)}
 .controls-card table{width:100%;border-collapse:collapse;font:400 13px/1.4 var(--sans)}
 .controls-card th,.controls-card td{text-align:left;padding:7px 8px;border-top:1px solid rgba(255,255,255,.12);vertical-align:top}
@@ -165,6 +189,10 @@ body.monitor-focused .top-access{top:16px}
 body.phone-layout.monitor-focused nav.legal{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:max(14px,env(safe-area-inset-left));right:auto;justify-content:flex-start}
 body.phone-layout.monitor-focused nav.legal a{padding:0 7px}
 body.phone-layout.monitor-focused .top-access{top:calc(10px + env(safe-area-inset-top))}
+/* D5 (Befund 15) + 08.12.: im Handy-Fenster liegen die Rechtslinks in einer eigenen Zeile unter der unteren Leiste (.ph-below hält
+   dafür 44 px frei), also über keinem Inhalt, auch nicht über der Menüleiste einer geöffneten Demo */
+body.phone-layout.monitor-focused:has(#screen-dialog[data-screen=phone]:not([hidden])) nav.legal{top:auto;bottom:env(safe-area-inset-bottom);left:0;right:0;justify-content:center}
+body.phone-layout.monitor-focused:has(#screen-dialog[data-screen=phone]:not([hidden])) nav.legal a{height:44px;padding:0 14px}
 /* Übergang in die schlichte Version (seitenwechsel.js): Blende in deren Farben, Text in deren Schrift */
 #seitenwechsel{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#F4F3EF;color:#0C0C0C;opacity:0;transition:opacity .45s ease;pointer-events:none}
 #seitenwechsel.sichtbar{opacity:1;pointer-events:auto}
@@ -176,3 +204,6 @@ body.phone-layout.monitor-focused .top-access{top:calc(10px + env(safe-area-inse
 body:not(.intro-big) #title-by{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 @media(max-width:650px){#title-by{font-size:13px;top:calc(100dvh - var(--stack) - var(--big) - 24px)}}
 @media(prefers-reduced-motion:reduce){#title-by{transition:none}}
+/* Teil B: In der Nahansicht auf schmalen Bildschirmen liegt „Impressum · Datenschutz“ oben links; der Ton-Knopf zeigt dort nur
+   das Symbol, damit er den Datenschutz-Link nicht überdeckt. Der Text bleibt als Name für Screenreader. */
+@media(max-width:650px){body.monitor-focused .sound-toggle>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}body.monitor-focused .sound-toggle{padding:0;min-width:44px;justify-content:center}}

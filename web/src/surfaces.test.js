@@ -147,6 +147,16 @@ test('R2 Stuhl: Polster mit Stoff, Gestell Anthrazit', () => {
   for (const name of ['ch_leg', 'ch_post', 'ch_arm', 'ch_spine', 'ch_mech', 'ch_caster']) assert.equal(surfaceRule(name, 'black').color, PALETTE.anthrazit, name);
 });
 
+test('C1 Bankdecke: eine Decke \'blanket\' als Stoff in Creme', () => {
+  const r = surfaceRule('blanket', 'rug');
+  assert.equal(r.surface, 'fabric'); assert.equal(r.color, PALETTE.creme);
+});
+
+test('C2 neu gebacken: keine Regeln mehr für drawer_box, drawer_paper, blanket_fold', () => {
+  for (const [name, mat] of [['drawer_box', 'wood_dark'], ['drawer_paper', 'paper'], ['blanket_fold', 'rug'], ['blanket_fold.014', 'rug']])
+    assert.doesNotMatch(surfaceRule(name, mat)?.key ?? '', /drawer_box|drawer_paper|_fold/, name);
+});
+
 test('R3 Regal: Korpus Nussholz mit dunkler Rückwand, Buchblöcke Creme, Lebenslauf-Buch Weinrot mit Gold', () => {
   assert.equal(surfaceRule('shelf_body', 'white').surface, 'walnut');
   assert.equal(surfaceRule('shelf_back', 'wood_dark').color, PALETTE.espresso);
@@ -168,7 +178,6 @@ test('R3 Pflanzen: matte Blätter in drei Grüntönen wie die Hängepflanzen', (
 test('R3 rechts: Kassettenfronten, Füße Holz, Untersetzer, Brille, aufgeschlagenes Buch', () => {
   assert.equal(surfaceRule('drawer_front', 'wood_dark').surface, 'walnut');
   assert.equal(surfaceRule('drawer_foot', 'wood_dark').surface, 'walnut');
-  assert.equal(surfaceRule('drawer_paper', 'paper').color, PALETTE.creme);
   assert.equal(surfaceRule('coaster', 'coaster').color, PALETTE.tannengruen);
   assert.equal(surfaceRule('reading_glasses', 'black').color, PALETTE.anthrazit);
   assert.equal(surfaceRule('open_book_cover', 'open_book_cover').color, PALETTE.nachtblau);

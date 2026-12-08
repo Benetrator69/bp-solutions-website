@@ -69,6 +69,10 @@ def add_lamps():
         lo = _light(LAMP_PREFIX + 'globe%d' % i, 'POINT', g.matrix_world.translation + Vector((0, 0, 0.02)), (1.0, 0.66, 0.34), radius=r)
         lo['r'] = r
         lamps['globe'].append(lo)
+    # C2: Wandleuchte an der Tuer, Lampe knapp unter dem (geschlossenen) Schirm wie bei der Leselampe
+    shade = bpy.data.objects.get('sconce_shade')
+    lamps['sconce'] = [_light(LAMP_PREFIX + 'sconce', 'POINT', shade.matrix_world.translation + Vector((0, 0, -0.105)),
+                              (1.0, 0.68, 0.38), radius=0.03)] if shade else []
     strip = next((o for o in bpy.data.objects if o.name.startswith('bw_light_diffuser')), None)
     if strip:
         lo = _light(LAMP_PREFIX + 'shelf', 'AREA', strip.matrix_world.translation + Vector((0, 0, -0.01)), (1.0, 0.74, 0.46), size=2.7, size_y=0.03)
@@ -111,6 +115,8 @@ def apply_mood(P, lamps):
         lo.data.energy = P['globe_energy'] * lo['r'] / 0.15
     for lo in lamps['shelf']:
         lo.data.energy = P['shelf_energy']
+    for lo in lamps.get('sconce', []):
+        lo.data.energy = P['sconce_energy']
     for lo in lamps.get('wash', []):
         lo.data.energy = P.get('wash_energy', 0.0)
     for lo in lamps.get('leftfill', []):
@@ -120,6 +126,8 @@ def apply_mood(P, lamps):
     _emission('globe', P['globe_glow'])
     _emission('screen_term', 1.2 * P['screen'])
     _emission('lamp_shade', P['shade_glow'])
+    _emission('strip_glow', P['strip_glow'])
+    _emission('sconce_shade', P['sconce_glow'])
 
 
 # ───────────── Atlas: nie sichtbare Flaechen und Mindestgroessen ─────────────

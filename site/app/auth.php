@@ -115,17 +115,21 @@ function logout_user(): void
 const LOGIN_FENSTER = 900;          // Sekunden: Fehlversuche zählen 15 Minuten
 const LOGIN_MAX_KOMBINATION = 8;    // je E-Mail + Herkunft
 const LOGIN_MAX_HERKUNFT = 20;      // je Herkunft, egal welche E-Mail
+// R3 (Übergabe 01.12.2026): je Konto über alle Herkünfte, gegen Durchprobieren mit wechselnden IPs (Botnetz).
+// Preis: 30 Fehlversuche sperren auch den echten Admin bis zu 15 Minuten.
+const LOGIN_MAX_KONTO = 30;
 
 function login_is_rate_limited(string $email): bool
 {
     return count(read_login_attempts(login_attempt_file($email))) >= LOGIN_MAX_KOMBINATION
-        || count(read_login_attempts(login_attempt_file(null))) >= LOGIN_MAX_HERKUNFT;
+        || count(read_login_attempts(login_attempt_file(null))) >= LOGIN_MAX_HERKUNFT
+        || count(read_login_attempts(login_konto_file($email))) >= LOGIN_MAX_KONTO;
 }
 
 function record_login_failure(string $email): void
 {
     login_cleanup_attempts();
-    foreach ([[login_attempt_file($email), LOGIN_MAX_KOMBINATION], [login_attempt_file(null), LOGIN_MAX_HERKUNFT]] as [$path, $max]) {
+    foreach ([[login_attempt_file($email), LOGIN_MAX_KOMBINATION], [login_attempt_file(null), LOGIN_MAX_HERKUNFT], [login_konto_file($email), LOGIN_MAX_KONTO]] as [$path, $max]) {
         $attempts = read_login_attempts($path);
         $attempts[] = time();
         write_login_attempts($path, array_slice($attempts, -$max));
@@ -134,9 +138,10 @@ function record_login_failure(string $email): void
 
 function clear_login_failures(string $email): void
 {
-    $path = login_attempt_file($email);
-    if (is_file($path)) {
-        unlink($path);
+    foreach ([login_attempt_file($email), login_konto_file($email)] as $path) {
+        if (is_file($path)) {
+            unlink($path);
+        }
     }
 }
 
@@ -178,6 +183,13 @@ function login_attempt_file(?string $email): string
         return $dir . '/ip-' . $ip . '.json';
     }
     return $dir . '/pair-' . hash_hmac('sha256', strtolower(trim($email)) . '|' . $ip, $salt) . '.json';
+}
+
+/** Zählerdatei je Konto (E-Mail), unabhängig von der Herkunft; die E-Mail liegt nur als HMAC mit Tagessalz vor. */
+function login_konto_file(string $email): string
+{
+    $dir = rtrim((string) app_config()['login_attempt_dir'], '/');
+    return $dir . '/konto-' . hash_hmac('sha256', strtolower(trim($email)), login_daily_salt($dir)) . '.json';
 }
 
 /** Zufälliges Salz, das jeden Tag neu entsteht (Datei wird nach einem Tag mit aufgeräumt). */

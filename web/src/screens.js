@@ -20,18 +20,21 @@ import {fitDistance, availableBox, cycleFocus, cornersToPixels, panelSize, homog
 // Ereignis 'room:open-app' (detail: {appId, name}); ruft ein Zuhörer event.preventDefault() auf, übernimmt er die Anzeige.
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea,select,iframe,[tabindex]:not([tabindex="-1"])';
 
-export function createScreens(model, camera, canvas, navigate, {now = () => new Date(), openApp = () => {}, focusThing = () => {}} = {}) {
+export function createScreens(model, camera, canvas, navigate, {now = () => new Date(), openApp = () => {}, focusThing = () => {}, beats = null, small = false, onMusic = () => {}} = {}) {
   const dev = Boolean(import.meta.env?.DEV);
   const chat = createChatScreen({dev, search: location.search, base: location.href});
-  const desktop = createDesktopScreen({now, openApp: id => openApp(id), focusThing: id => focusThing(id), close: () => close(), base: location.href, dev});
+  const desktop = createDesktopScreen({now, openApp: id => openApp(id), focusThing: id => focusThing(id), close: () => close(), base: location.href, dev, beats, small, onMusic});
   const phone = createPhoneScreen({now, close: () => close(), base: location.href, dev});
   const notebook = createNotebookScreen({dev, search: location.search, base: location.href, close: () => close()});
   const cv = createCvScreen({base: location.href, close: () => close()});
   const reading = createReadingScreen({close: () => close()});
   const contents = [chat, desktop, phone, notebook, cv, reading];
-  const book = model.getObjectByName('interactive_cv_book');
-  const bookBase = book ? {x: book.position.x, z: book.position.z, ry: book.rotation.y} : null;
-  let bookProgress = 0, bookTarget = 0, bookDir = [0, 1], lastTick = performance.now();
+  // Lebenslauf-Buch und Leseliste (Paket K): gleiten beim Öffnen heraus und drehen sich zum Betrachter, beim Schließen zurück.
+  const slides = [[4, 'interactive_cv_book'], [5, 'interactive_reading_list']].map(([index, name]) => {
+    const object = model.getObjectByName(name);
+    return object && {index, object, base: {x: object.position.x, z: object.position.z, ry: object.rotation.y}, progress: 0, target: 0, dir: [0, 1]};
+  }).filter(Boolean);
+  let lastTick = performance.now();
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const monitors = [];
@@ -142,8 +145,10 @@ export function createScreens(model, camera, canvas, navigate, {now = () => new 
     } else contents[openIndex]?.onClose?.();
     const [position, target] = cameraFor(index);
     navigate.focusTo(position, target);
-    if (index === 4 && book) { const dx = position.x - bookBase.x, dz = position.z - bookBase.z, len = Math.hypot(dx, dz) || 1; bookDir = [dx / len, dz / len]; }
-    bookTarget = index === 4 ? 1 : 0;
+    for (const s of slides) {
+      if (s.index === index) { const dx = position.x - s.base.x, dz = position.z - s.base.z, len = Math.hypot(dx, dz) || 1; s.dir = [dx / len, dz / len]; }
+      s.target = s.index === index ? 1 : 0;
+    }
     if (document.pointerLockElement === canvas) document.exitPointerLock();   // in der Nahansicht braucht man den Mauszeiger
     openIndex = index;
     const builtIn = show(index, options);
@@ -156,7 +161,7 @@ export function createScreens(model, camera, canvas, navigate, {now = () => new 
   function close() {
     if (openIndex < 0) return;
     contents[openIndex]?.onClose?.();
-    bookTarget = 0; openIndex = -1; dialog.hidden = true; document.body.classList.remove('monitor-focused');
+    for (const s of slides) s.target = 0; openIndex = -1; dialog.hidden = true; document.body.classList.remove('monitor-focused');
     navigate.restore();
     const to = trigger?.isConnected ? trigger : canvas; trigger = null;
     to.focus({preventScroll: true});
@@ -193,11 +198,11 @@ export function createScreens(model, camera, canvas, navigate, {now = () => new 
   let corners = null;
   function tick() {
     const nowMs = performance.now(), dt = Math.min(.1, (nowMs - lastTick) / 1000); lastTick = nowMs;
-    if (book && (bookProgress !== bookTarget)) {   // Buch gleitet heraus und dreht sich zum Betrachter, beim Schließen zurück
-      bookProgress = stepProgress(bookProgress, bookTarget, dt, .9, reduceMotion.matches);
-      const pose = bookPose(bookProgress);
-      book.position.x = bookBase.x + bookDir[0] * pose.pull; book.position.z = bookBase.z + bookDir[1] * pose.pull;
-      book.rotation.y = bookBase.ry + pose.turn;
+    for (const s of slides) if (s.progress !== s.target) {   // gleiten heraus und drehen sich zum Betrachter, beim Schließen zurück
+      s.progress = stepProgress(s.progress, s.target, dt, .9, reduceMotion.matches);
+      const pose = bookPose(s.progress);
+      s.object.position.x = s.base.x + s.dir[0] * pose.pull; s.object.position.z = s.base.z + s.dir[1] * pose.pull;
+      s.object.rotation.y = s.base.ry + pose.turn;
     }
     if (openIndex < 0 || openIndex > 1) return;
     if (innerWidth < 650) {

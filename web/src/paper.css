@@ -23,10 +23,10 @@
 .nb-field input{height:var(--lh)}
 .nb-field textarea{height:calc(var(--lh) * 5);overflow:auto}
 .nb-field:focus-within label{color:var(--ink-blue)}
-.nb-field input:focus-visible,.nb-field textarea:focus-visible{background:rgba(255,255,255,.35);box-shadow:0 0 0 2px var(--ink-blue)}
+.nb-field input:focus,.nb-field textarea:focus{box-shadow:0 2px 0 var(--ink-blue)}
 .nb-err{margin:0;font:500 14px/var(--lh) 'Figtree',system-ui,sans-serif;color:#8A1F2B}
 .nb-err[hidden]{display:none}
-.nb-field [aria-invalid=true]{box-shadow:0 2px 0 #8A1F2B}
+.nb-field [aria-invalid=true],.nb-field [aria-invalid=true]:focus{box-shadow:0 2px 0 #8A1F2B}
 .nb-count{margin:0;font:400 12px/var(--lh) 'Figtree',system-ui,sans-serif;color:#3a4a78;text-align:right}
 .nb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .nb-actions{display:flex;align-items:center;gap:18px;min-height:calc(var(--lh) * 2)}
@@ -112,7 +112,6 @@ a.rl-title:hover{color:#2c3566}
 a.rl-title:focus-visible{outline:2px solid var(--ink-blue);outline-offset:2px}
 .rl-by{font:400 13px 'Figtree',system-ui,sans-serif;color:#3a4a78}
 .rl-note{margin:0;font-size:16px;line-height:var(--lh);color:#2c3566}
-.rl-placeholder{opacity:.55}
 .rl-pending{margin:0;font-size:20px}
 .rl-close{margin-top:var(--lh);font:500 13px/1 'Figtree',system-ui,sans-serif;border:1px solid var(--ink-blue);background:transparent;color:var(--ink-blue);border-radius:30px;padding:9px 18px;cursor:pointer}
 .rl-close:hover{background:rgba(30,36,64,.1)}

@@ -6,11 +6,11 @@ import {REGISTRY} from './interactives.js';
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-test('Standpunkte: acht, eindeutige Kennungen und kurze Namen', () => {
-  assert.equal(PHONE_SPOTS.length, 8);
-  assert.equal(new Set(PHONE_SPOTS.map(s => s.id)).size, 8);
+test('Standpunkte: sieben, eindeutige Kennungen und kurze Namen', () => {
+  assert.equal(PHONE_SPOTS.length, 7);
+  assert.equal(new Set(PHONE_SPOTS.map(s => s.id)).size, 7);
   for (const s of PHONE_SPOTS) { assert.ok(s.label.length >= 3 && s.label.length <= 20, s.label); assert.ok(s.id === 'room' ? s.yawRange === Infinity : s.yawRange > 0 && s.yawRange <= 1.2, s.id); }
-  assert.deepEqual(PHONE_SPOTS.map(s => s.id), ['room', 'desk', 'notes', 'shelf', 'wall', 'lake', 'alps', 'reading']);
+  assert.deepEqual(PHONE_SPOTS.map(s => s.id), ['room', 'desk', 'notes', 'shelf', 'wall', 'lake', 'alps']);
 });
 
 test('Gehgrenzen: jeder Standpunkt liegt im Raum (Augenhöhe 1,0 bis 1,9 m, innerhalb der Wände)', () => {
@@ -53,15 +53,15 @@ test('Ansichten fürs Navigationsmodul: gleiche Form wie die Desktop-Standpunkte
 
 test('Wechsel: reihum in beide Richtungen, am Ende zurück zum Anfang', () => {
   assert.equal(stepSpot(0, 1), 1);
-  assert.equal(stepSpot(7, 1), 0);
-  assert.equal(stepSpot(0, -1), 7);
+  assert.equal(stepSpot(6, 1), 0);
+  assert.equal(stepSpot(0, -1), 6);
   assert.equal(stepSpot(3, -1), 2);
 });
 
 test('Wechsel von Desktop- zu Handy-Ansicht beim Drehen des Geräts: nächstliegender Platz, sonst Raum', () => {
   assert.equal(spotForDesktopView('lake'), 'lake');
   assert.equal(spotForDesktopView('desk'), 'desk');
-  assert.equal(spotForDesktopView('reading'), 'reading');
+  assert.equal(spotForDesktopView('reading'), 'room');
   assert.equal(spotForDesktopView('wall'), 'wall');
   assert.equal(spotForDesktopView('irgendwas'), 'room');
 });

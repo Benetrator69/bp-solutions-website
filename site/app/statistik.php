@@ -18,6 +18,7 @@ const STATISTIK_SEITEN = [
     '/projekte/lernapp/' => 'Projekt LernApp',
     '/arbeitsweise/' => 'Arbeitsweise',
     '/lebenslauf/' => 'Lebenslauf',
+    '/leseliste/' => 'Leseliste',
     '/blog/' => 'Blog',
     '/blog/*' => 'Blog-Artikel',
     '/kontakt/' => 'Kontakt',

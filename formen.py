@@ -40,7 +40,7 @@ BEVELS = {
     'keyboard': (0.007, 3), 'bar': (0.008, 3),
     'bw_top_shelf': (0.018, 5), 'bw_supply_shelf': (0.018, 5), 'bw_dado': (0.012, 4),
     'bw_frame_back': (0.008, 3), 'bw_frame_edge': (0.005, 3), 'bw_board_frame': (0.014, 4),
-    'bw_pegboard': (0.016, 4), 'blanket_fold': (0.0145, 3),
+    'bw_pegboard': (0.016, 4),
     'lean_frame': (0.008, 3), 'books_b': (0.008, 3),
 }
 
@@ -57,7 +57,6 @@ THICKEN = {
     'bw_top_shelf': {'z': (0.058, 'max')}, 'bw_supply_shelf': {'z': (0.058, 'max')},
     'bench_leg': {'x': (0.068, 'mid'), 'y': (0.068, 'mid')},
     'side_leg': {'x': (0.062, 'mid'), 'y': (0.062, 'mid')},
-    'blanket_fold': {'z': (0.03, 'min')},
 }
 # Fensterrahmen wachsen nach innen in die Oeffnung (Aussenkante bleibt an der Wand).
 FRAME_GROW = {'frame_top': ('z', 0.078, 'max'), 'frame_bottom': ('z', 0.078, 'min'),
@@ -171,15 +170,7 @@ def lean_pose(xn, hn, w, h, theta, z0, toward=-1):
 def casual_bench(rng):
     """Decke laessig schraeg hingeworfen, Kissen gedreht und auf (nicht in) das Polster gelegt."""
     from mathutils.bvhtree import BVHTree
-    folds = objects('blanket_fold')
-    if folds:
-        c = sum((world_center(o) for o in folds), Vector()) / len(folds)
-        rotate_about(folds, c, 'Z', -11.0 * DEG)
-        for i, o in enumerate(sorted(folds, key=lambda o: o.location.y)):
-            # sanft verschoben (Scherung + weiche Welle), keine zufaelligen Einzelspruenge: bleibt eine Decke
-            o.location.x += 0.0025 * (i - 7) + 0.006 * math.sin(i * 0.7)
-            o.rotation_euler.z += 0.8 * math.sin(i * 0.5) * DEG
-    drape_blanket()
+    fold_blanket()
     cushion = bpy.data.objects.get('bench_cushion')
     for o in objects('linen_pillow'):
         o.scale = (o.scale.x * 1.06, o.scale.y * 1.06, o.scale.z * 1.10)   # etwas praller
@@ -204,41 +195,104 @@ def casual_bench(rng):
         print('FORMEN: Kissen angehoben um %.3f m' % (worst - 0.006))
 
 
-def drape_blanket():
-    """Deckenwuelste folgen der gewoelbten Polsteroberseite (sonst steckten sie darin oder schwebten)."""
+def fold_blanket():
+    """Die 15 Deckenwuelste (blanket_fold) werden eine Decke 'blanket': ein Tuch mit Dicke, im Zickzack zu drei Lagen
+    gefaltet (Faltkanten vorn und hinten, oben endet der Saum kurz vor der Faltkante), weich gewellt, laessig schraeg,
+    folgt der gewoelbten Polsteroberseite. Platz, Groesse (Grundriss der Wuelste) und Material bleiben."""
     from mathutils.bvhtree import BVHTree
+    folds = objects('blanket_fold')
     cushion = bpy.data.objects.get('bench_cushion')
-    if not cushion:
+    if not folds or not cushion:
         return
+    bench, mat = folds[0].parent, folds[0].data.materials[0]
+    pts = [o.matrix_local @ v.co for o in folds for v in o.data.vertices]
+    x0, x1 = min(p.x for p in pts), max(p.x for p in pts)
+    y0, y1 = min(p.y for p in pts), max(p.y for p in pts)
+    for o in folds:
+        bpy.data.objects.remove(o, do_unlink=True)
+    T, P = 0.012, 0.013                                       # Stoffdicke (Wolle), Lagenabstand (1 mm Luft)
+    yA, yB = y0 + P + 0.006, y1 - P                           # Faltkanten (Mittellinie); unterste Lage ragt vorn 6 mm vor
+    # Mittellinie im Querschnitt (y, z) mit Laufrichtung: Lage 0 -> Bogen bei yB -> Lage 1 -> Bogen bei yA -> Lage 2 (Saum)
+    line = []
+
+    def straight(ya, yb, z, n=9):
+        s = 1 if yb > ya else -1
+        line.extend((Vector((ya + (yb - ya) * k / n, z)), Vector((s, 0))) for k in range(n))
+
+    def bend(yc, za, side, n=7):                              # Halbkreis von Lage za nach za + P, Bogen nach side
+        for k in range(n):
+            a = math.pi * k / n
+            line.append((Vector((yc + side * P / 2 * math.sin(a), za + P / 2 - P / 2 * math.cos(a))),
+                         Vector((side * math.cos(a), math.sin(a)))))
+    straight(y0 + 0.002, yB, T / 2)
+    bend(yB, T / 2, 1)
+    straight(yB, yA, T / 2 + P)
+    bend(yA, T / 2 + P, -1)
+    straight(yA, yB - 0.045, T / 2 + 2 * P)
+    line.append((Vector((yB - 0.045, T / 2 + 2 * P)), Vector((1, 0))))
+    # geschlossener Umriss: eine Seite des Tuchs hin, die andere zurueck (Saeume schliessen die Enden)
+    outer = [c + _side(n) * T / 2 for c, n in line]
+    inner = [c - _side(n) * T / 2 for c, n in line]
+    prof = outer + inner[::-1]
+    M = 20                                                    # dicht genug, dass die Unterseite der Polsterwoelbung folgt
+    bm = bmesh.new()
+    rings = []
+    for k in range(M + 1):
+        x = x0 + (x1 - x0) * k / M
+        rings.append([bm.verts.new((x, y, z)) for y, z in prof])
+    n = len(prof)
+    for r0, r1 in zip(rings, rings[1:]):
+        for j in range(n):
+            bm.faces.new((r0[j], r0[(j + 1) % n], r1[(j + 1) % n], r1[j]))
+    caps = [bm.faces.new(rings[0][::-1]), bm.faces.new(rings[-1])]
+    bmesh.ops.triangulate(bm, faces=caps, quad_method='BEAUTY', ngon_method='EAR_CLIP')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    # weich: ganze Lage gemeinsam gewellt (Lagen durchdringen sich nicht), Kanten nicht linealgerade, Lagen leicht
+    # gegeneinander verschoben, oberer Saum hebt sich etwas; dann 11 Grad schraeg (wie vorher die Wuelste)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    rot = Matrix.Rotation(-11.0 * DEG, 2)
+    for v in bm.verts:
+        x, y, z = v.co
+        z0 = z
+        u, w = (x - cx) / (x1 - x0), (y - cy) / (y1 - y0)
+        # zu den Seitenkanten flacher (weich gerundet statt Kante); Wellen nach oben zunehmend: Unterseite bleibt auf dem
+        # Polster, Lagen (1 mm Luft) beruehren sich nicht, weil beides nur mit der Hoehe skaliert
+        e = max(0.0, (abs(u) - 0.30) / 0.20)
+        z = z0 * (1 - 0.5 * e * e)
+        z += (0.004 * math.sin(7.0 * u + 1.3) * math.cos(5.0 * w) + 0.002 * math.sin(13.0 * u - 4.0 * w)
+              + 0.007 * max(0.0, 1 - 4 * u * u) * max(0.0, 1 - 4 * w * w)) * z0 / (3 * P)     # weich gewoelbt
+        if z0 > T + 2 * P - T / 2 - 0.0005 and y > yB - 0.08:   # nur die oberste Lage: Saum biegt sich leicht hoch
+            z += 0.0025 * ((y - (yB - 0.08)) / 0.06) ** 2 * (0.6 + 0.4 * math.sin(9.0 * u))
+        y += 0.004 * math.sin(8.0 * u + 0.5) + 0.002 * math.sin(19.0 * u)
+        x += 0.004 * z0 / P + 0.006 * math.sin(6.0 * w + 0.8)
+        xy = rot @ Vector((x - cx, y - cy))
+        v.co = (cx + xy.x, cy + xy.y, z)
+    # auf das Polster legen: jede Ecke 0,5 mm ueber der Polsteroberseite an ihrer Stelle (die Polsterkanten zwischen den
+    # Ecken liegen sonst bis 1,1 mm in der Decke)
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     tree = BVHTree.FromObject(cushion.evaluated_get(dg), dg)
-    to_c = cushion.matrix_world.inverted()
-    from_c = cushion.matrix_world
+    to_c, from_c, mw = cushion.matrix_world.inverted(), cushion.matrix_world, bench.matrix_world
+    for v in bm.verts:
+        pw = mw @ Vector((v.co.x, v.co.y, 0.0))
+        hit = tree.ray_cast(to_c @ (pw + Vector((0, 0, 1.0))), Vector((0, 0, -1)))
+        assert hit[0] is not None, 'Decke ragt ueber das Polster'
+        v.co.z += (from_c @ hit[0]).z - mw.translation.z + 0.0005   # Bank ungeskaliert, nur um z gedreht
+    me = bpy.data.meshes.new('blanket')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('blanket', me)
+    bench.users_collection[0].objects.link(o)
+    o.parent = bench
+    me.materials.append(mat)
+    me.shade_smooth()
+    set_bevel(o, 0.004, 3)                                     # Saum- und Seitenkanten rund statt scharf
+    print('FORMEN: Decke aus %d Wuelsten, %d Ecken' % (len(folds), len(me.vertices)))
 
-    def surface_z(pw):
-        hit = tree.ray_cast(to_c @ (pw + Vector((0, 0, 0.5))), Vector((0, 0, -1)))
-        return (from_c @ hit[0]).z if hit[0] is not None else None
 
-    for i, o in enumerate(sorted(objects('blanket_fold'), key=lambda o: o.location.y)):
-        apply_scale(o)
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        xs = [v.co.x for v in bm.verts]
-        lo, hi = min(xs), max(xs)
-        for k in range(1, 6):
-            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
-                                   plane_co=(lo + (hi - lo) * k / 6, 0, 0), plane_no=(1, 0, 0))
-        mw = o.matrix_world
-        bottom = min((mw @ v.co).z for v in bm.verts)
-        # Bank ungeskaliert und nur um z gedreht: Welt-z-Aenderung = lokale z-Aenderung
-        for v in bm.verts:
-            pw = mw @ v.co
-            sz = surface_z(Vector((pw.x, pw.y, bottom)))
-            if sz is not None:
-                v.co.z += sz - 0.003 + 0.004 * math.sin(i * 1.7) - bottom
-        bm.to_mesh(o.data)
-        bm.free()
+def _side(n):
+    """Querschnitt: Normale zur Laufrichtung n (links gedreht)."""
+    return Vector((-n.y, n.x))
 
 
 def rotate_about(objs, center, axis, angle):

@@ -4,6 +4,34 @@ import random
 import bpy
 
 
+def rail_ends(ctx, wall, inside, xc, half, z):
+    """C1 3: runder Endknauf (4 cm) an jedem Stangenende und zwei Wandhalter (Platte + Arm), beide Seiten gleich."""
+    import bmesh
+    from mathutils import Matrix
+    M, wt, ry = ctx['M'], ctx['WALL_T'] / 2, inside * .12
+    along_y = Matrix.Rotation(math.pi / 2, 4, 'X')
+    def part(name, build):
+        bm = bmesh.new()
+        build(bm)
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        me.shade_smooth()
+        o = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(o)
+        ctx['finish'](o, M['brass'], wall)
+    for e in (-1, 1):
+        part('curtain_finial', lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=.02, calc_uvs=True,
+             matrix=Matrix.Translation((xc + e * (half + .017), ry, z))))
+    for e in (-1, 1):
+        def bracket(bm, x=xc + e * .62):   # neben der Vorhangbahn, sichtbar; Abstand zu den Birnen >= 3 cm
+            # Platte liegt an der Wand, der Arm endet 5 mm in der Stange
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=.018, radius2=.018, depth=.006, calc_uvs=True,
+                                  matrix=Matrix.Translation((x, inside * (wt + .003), z)) @ along_y)
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=.006, radius2=.006, depth=.035, calc_uvs=True,
+                                  matrix=Matrix.Translation((x, inside * (wt + .0175), z)) @ along_y)
+        part('curtain_bracket', bracket)
+
+
 def add_details(ctx):
     box, cyl, blob, group, mat = (ctx[k] for k in ('box', 'cyl', 'blob', 'group', 'mat'))
     M = ctx['M']
@@ -59,6 +87,7 @@ def add_details(ctx):
     for wall, inside in ((ctx['wall_l'],ctx['in_l']),(ctx['wall_r'],ctx['in_r'])):
         x0,x1,z0,z1 = ctx['WIN']
         cyl('curtain_rail', .015, x1-x0+.35, ((x0+x1)/2,inside*.12,z1+.16), M['brass'], wall, verts=12,rot=(0,math.pi/2,0))
+        rail_ends(ctx, wall, inside, (x0+x1)/2, (x1-x0+.35)/2, z1+.16)
         for edge in (x0-.055,x1+.055):
             for i in range(7):
                 x = edge+(i-3)*.026

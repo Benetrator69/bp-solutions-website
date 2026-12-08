@@ -33,3 +33,11 @@ test('Schwellen sind sinnvoll gewählt', () => {
   assert.ok(MIN_DX >= 40 && MIN_DX <= 80);
   assert.ok(DOMINANCE >= 1.5 && DOMINANCE <= 2.5);
 });
+
+test('D: senkrechtes Wischen im unteren Drittel wechselt den Platz', () => {
+  assert.equal(classifyRelease({dx: 0, dy: -80, dt: 150}), 'next', 'nach oben');
+  assert.equal(classifyRelease({dx: 5, dy: 80, dt: 150}), 'prev', 'nach unten');
+  assert.equal(classifyRelease({dx: 40, dy: -50, dt: 150}), null, 'schräg');
+  assert.equal(classifyRelease({dx: 0, dy: -30, dt: 150}), null, 'zu kurz');
+  assert.equal(classifyRelease({dx: -80, dy: 0, dt: 150}), 'next', 'waagrecht unverändert');
+});

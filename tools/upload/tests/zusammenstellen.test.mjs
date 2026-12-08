@@ -206,7 +206,7 @@ test('.htaccess: FilesMatch sperrt .env.php, php.ini, SQL und Fehlerprotokolle, 
   const text = readFileSync(join(REPO, 'site', '.htaccess'), 'utf8');
   const m = text.match(/^<FilesMatch "([^"]+)">\s*\n\s*Require all denied/m);
   assert.ok(m, 'FilesMatch-Block mit „Require all denied“ fehlt');
-  const re = new RegExp(m[1]);
+  const re = new RegExp(m[1].replace(/^\(\?i\)/, ''), 'i');   // Apache kennt (?i), JavaScript nur das Flag
   for (const name of ['.env.php', '.env.example.php', 'php.ini', 'seed.sql', 'dump.sql.gz', 'x.bak', 'errorlog.txt']) {
     assert.ok(re.test(name), `${name} muss gesperrt sein`);
   }

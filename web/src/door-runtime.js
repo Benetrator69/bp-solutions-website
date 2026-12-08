@@ -32,14 +32,16 @@ export function createDoor({model, camera, url, reduced}) {
         progress = reduced() ? target : Math.max(0, Math.min(1, progress + Math.sign(target - progress) * dt / .7));
         pivot.rotation.y = sign * doorAngle(progress, reduced());
       }
-      const show = open && progress > .5;
+      camera.updateMatrixWorld(); const ahead = tmp.copy(center).applyMatrix4(camera.matrixWorldInverse).z < 0;   // D6: Tür im Rücken -> kein Knopf
+      const show = open && progress > .5 && ahead;
       if (cta.hidden === show) cta.hidden = !show;
       if (show) {   // Knopf über der Türmitte, im Bild gehalten
         tmp.copy(center).project(camera);
-        const x = Math.max(90, Math.min(innerWidth - 90, (tmp.x + 1) / 2 * innerWidth)), y = Math.max(80, Math.min(innerHeight - 140, (1 - tmp.y) / 2 * innerHeight));
+        const half = cta.offsetWidth / 2 + 12, halfH = cta.offsetHeight / 2 + 12;
+        const x = Math.max(half, Math.min(innerWidth - half, (tmp.x + 1) / 2 * innerWidth)), y = Math.max(halfH, Math.min(innerHeight - 140, (1 - tmp.y) / 2 * innerHeight));
         cta.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
       }
     },
-    state: () => ({open, progress, angle: pivot.rotation.y}),
+    state: () => ({open, progress, angle: pivot.rotation.y, shown: !cta.hidden}),
   };
 }

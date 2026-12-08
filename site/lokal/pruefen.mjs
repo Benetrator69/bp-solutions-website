@@ -10,7 +10,7 @@ import {verbinde, auswerten, warte, taste, bildDaten, lade as ladeUrl} from './c
 const BASIS = process.env.BASIS || 'http://127.0.0.1:8090';
 const ZIEL = process.argv[2];
 // Seiten: per SEITEN="/a/ /b/" wählbar; Standard sind alle Seiten der schlichten Version.
-const SEITEN = (process.env.SEITEN || '/start/ /projekte/ /projekte/marie/ /projekte/fitwake/ /projekte/stundenaufzeichnung/ /projekte/lernapp/ /arbeitsweise/ /lebenslauf/ /blog/ /blog/beispiel-artikel/ /kontakt/ /impressum/ /datenschutz/ /gibt-es-nicht/').split(/\s+/).filter(Boolean);
+const SEITEN = (process.env.SEITEN || '/start/ /projekte/ /projekte/marie/ /projekte/fitwake/ /projekte/stundenaufzeichnung/ /projekte/lernapp/ /arbeitsweise/ /lebenslauf/ /leseliste/ /blog/ /blog/beispiel-artikel/ /kontakt/ /impressum/ /datenschutz/ /gibt-es-nicht/').split(/\s+/).filter(Boolean);
 const BREITEN = [{w: 1280, h: 800, mobil: false}, {w: 390, h: 844, mobil: true}];
 const bildName = pfad => pfad === '/gibt-es-nicht/' ? '404' : pfad.split('/').filter(Boolean).join('-') || 'start';
 

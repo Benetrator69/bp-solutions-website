@@ -15,7 +15,7 @@ return [
         'beschreibung' => texte_feld('Suchmaschine und Browser-Tab', 'Beschreibung für Suchmaschinen', 'Impressum von BP Solutions · Benedikt Pirker.', 160),
         'titel' => texte_feld('Seitenkopf', 'Überschrift', 'Impressum', 60),
         'einleitung' => texte_feld('Seitenkopf', 'Zeile unter der Überschrift', 'Angaben gemäß § 5 ECG und § 25 MedienG', 200),
-        'stand' => texte_feld('Seitenkopf', 'Stand', 'Stand: 23.11.2026', 60, 'Bei jeder inhaltlichen Änderung das Datum anpassen.'),
+        'stand' => texte_feld('Seitenkopf', 'Stand', 'Stand: 01.12.2026', 60, 'Bei jeder inhaltlichen Änderung das Datum anpassen.'),
     ], [
         'anbieter' => [
             'titel' => 'Diensteanbieter und Medieninhaber',
@@ -26,6 +26,8 @@ return [
 > Österreich
 
 Standort der Gewerbeberechtigung: Reitberg 206b, 5301 Eugendorf
+
+Nicht im Firmenbuch eingetragen.
 MD,
         ],
         'kontakt' => [
@@ -80,6 +82,12 @@ MD,
         'urheberrecht' => [
             'titel' => 'Urheberrecht',
             'text' => 'Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem österreichischen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.',
+        ],
+        'bildnachweis' => [
+            'titel' => 'Bildnachweis',
+            'text' => <<<'MD'
+Die gemalten Ausblicke im 3D-Raum sind eigene Entwürfe von Benedikt Pirker.
+MD,
         ],
     ], false),
 ];

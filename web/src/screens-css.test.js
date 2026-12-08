@@ -51,3 +51,20 @@ test('G: Fokusrahmen der Chat-Eingabe berührt den Text darüber nicht (Abstand 
   // Schrift der Eingabe mindestens 13 px: Abstand in px = em × 13; Rahmen (Abstand + 1 px Linie) plus 6 px Luft
   assert.ok(parseFloat(mt) * 13 >= offset + 1 + 6, `margin-top ${mt} zu klein für outline-offset ${offset}px`);
 });
+
+test('Paket K: Kontaktfeld im Fokus ohne Kasten, mit blauer Linie unter der Zeile (Maus und Tastatur)', () => {
+  const body = sel => rules.filter(r => r.selectors.includes(sel)).map(r => r.body).join(';');
+  for (const sel of ['.nb-fieldinput:focus', '.nb-fieldtextarea:focus']) {
+    assert.match(body(sel), /box-shadow:02px0var\(--ink-blue\)/, sel);
+    assert.doesNotMatch(body(sel), /background/, sel);
+  }
+  assert.ok(!rules.some(r => r.selectors.some(s => /^\.nb-field(input|textarea):focus-visible$/.test(s))), 'alter Ring (focus-visible mit Hintergrund) ist weg');
+  assert.match(body('.nb-field[aria-invalid=true]:focus'), /#8A1F2B/, 'Fehlerlinie bleibt rot, auch im Fokus');
+});
+
+test('Handy-Fenster: Impressum/Datenschutz sind 44 px hoch und haben unter der unteren Leiste eine eigene Zeile', () => {
+  const sel = 'body.phone-layout.monitor-focused:has(#screen-dialog[data-screen=phone]:not([hidden])) nav.legal';
+  assert.equal(prop(all(styleCss, `${sel} a`), 'height'), '44px');
+  assert.equal(prop(all(styleCss, sel), 'bottom'), 'env(safe-area-inset-bottom)');
+  assert.match(css, /\.phone\.full \.ph-below\{[^}]*calc\(44px \+ env\(safe-area-inset-bottom\)\)/);
+});

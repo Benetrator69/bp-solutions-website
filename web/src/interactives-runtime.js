@@ -128,7 +128,9 @@ export function createInteractives({model, camera, canvas, navigate, screens, ha
     if (import.meta.env.DEV) window.__lastClick = decision;
     if (decision === 'close') screens.close();
     else if (decision === 'capture') navigate.capture();
+    else if (decision === 'release') navigate.release?.();
     else if (decision === 'activate') {
+      navigate.release?.();   // Fenster, Karten und Links brauchen den Mauszeiger
       if (e.pointerType !== 'mouse') { last = e; setHover(item); }
       actionFor(item, {via: 'pointer', x: e.clientX, y: e.clientY});
     }
@@ -187,8 +189,8 @@ export function createInteractives({model, camera, canvas, navigate, screens, ha
     object: id => [...items.values()].find(i => i.entry.id === id)?.object ?? null,
     screenPoint(id) {
       const item = [...items.values()].find(i => i.entry.id === id); if (!item) return {x: innerWidth / 2, y: innerHeight / 2};
-      camera.updateMatrixWorld(); const c = centerOf(item).clone().project(camera);
-      return {x: (c.x + 1) / 2 * innerWidth, y: (1 - c.y) / 2 * innerHeight};
+      camera.updateMatrixWorld(); const w = centerOf(item).clone(), behind = w.clone().applyMatrix4(camera.matrixWorldInverse).z > 0, c = w.project(camera);
+      return {x: (c.x + 1) / 2 * innerWidth, y: (1 - c.y) / 2 * innerHeight, behind};
     },
     pulse(id, ms = 600) { const item = [...items.values()].find(i => i.entry.id === id); if (item) item.pulseUntil = performance.now() + ms; },
   };
