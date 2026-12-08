@@ -31,6 +31,15 @@ pruefe('geheimes Tagessalz liegt im Ordner', count(glob($dir . '/salt-*.key') ?:
 $inhalt = implode('', array_map('file_get_contents', glob($dir . '/*') ?: []));
 pruefe('keine Klartext-IP in den Dateien', !str_contains($inhalt . implode('', $dateien), $ip));
 
+// Abgewiesene Fragen dürfen das gemeinsame Tageslimit nicht verbrauchen (bisher: 2 + 1 + 1 = 4 von 5 verbraucht)
+for ($i = 0; $i < 20; $i++) {
+    chat_limit_reached($config, $ip);
+}
+pruefe('nach 20 Abweisungen kommt eine neue Herkunft noch durch', chat_limit_reached($config, '192.0.2.44') === null);
+pruefe('Tageszähler zählt nur zugelassene Fragen', (int) file_get_contents($dir . '/day-' . date('Y-m-d') . '.json') === 4);
+pruefe('fünfte zugelassene Frage frei', chat_limit_reached($config, '192.0.2.45') === null);
+pruefe('danach Tageslimit', chat_limit_reached($config, '192.0.2.46') === 'day');
+
 foreach (glob($dir . '/*') ?: [] as $f) {
     unlink($f);
 }

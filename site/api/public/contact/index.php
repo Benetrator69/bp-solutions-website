@@ -132,6 +132,12 @@ function contact_limit_reached(array $config, string $ip): bool
         throw new RuntimeException('Zählerordner nicht anlegbar');
     }
 
+    // Eine Sperre um Lesen, Prüfen und Schreiben; sie fällt, wenn $sperre am Funktionsende verschwindet.
+    $sperre = fopen($dir . '/lock', 'c');
+    if ($sperre === false || !flock($sperre, LOCK_EX)) {
+        throw new RuntimeException('Zählersperre nicht nutzbar');
+    }
+
     $saltFile = $dir . '/salt';
     if (!is_file($saltFile) || filemtime($saltFile) < time() - 86400) {
         file_put_contents($saltFile, bin2hex(random_bytes(16)), LOCK_EX);   // neues Salz: alte Zähler sind nicht mehr zuordenbar

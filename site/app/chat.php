@@ -52,31 +52,29 @@ function chat_limit_reached(array $config, string $ip): ?string
     $reached = null;
     $today = date('Y-m-d');
 
-    chat_locked_update($dir . '/day-' . $today . '.json', static function (string $raw) use ($config, &$reached): string {
+    $visitorFile = $dir . '/visitor-' . hash_hmac('sha256', $ip, chat_daily_salt($dir, $today)) . '.json';
+
+    // Besucherlimit innerhalb der Tagessperre: Der Tageszähler zählt nur Fragen, die beide Limits zulassen.
+    chat_locked_update($dir . '/day-' . $today . '.json', static function (string $raw) use ($config, $visitorFile, &$reached): string {
         $count = (int) $raw;
         if ($count >= (int) $config['chat_limit_per_day']) {
             $reached = 'day';
             return (string) $count;
         }
-        return (string) ($count + 1);
-    });
-    if ($reached !== null) {
-        return $reached;
-    }
-
-    $visitorFile = $dir . '/visitor-' . hash_hmac('sha256', $ip, chat_daily_salt($dir, $today)) . '.json';
-    chat_locked_update($visitorFile, static function (string $raw) use ($config, &$reached): string {
-        $cutoff = time() - 600;
-        $hits = array_values(array_filter(
-            array_map('intval', json_decode($raw, true) ?: []),
-            static fn (int $time): bool => $time >= $cutoff
-        ));
-        if (count($hits) >= (int) $config['chat_limit_per_visitor']) {
-            $reached = 'visitor';
+        chat_locked_update($visitorFile, static function (string $raw) use ($config, &$reached): string {
+            $cutoff = time() - 600;
+            $hits = array_values(array_filter(
+                array_map('intval', json_decode($raw, true) ?: []),
+                static fn (int $time): bool => $time >= $cutoff
+            ));
+            if (count($hits) >= (int) $config['chat_limit_per_visitor']) {
+                $reached = 'visitor';
+                return (string) json_encode($hits);
+            }
+            $hits[] = time();
             return (string) json_encode($hits);
-        }
-        $hits[] = time();
-        return (string) json_encode($hits);
+        });
+        return (string) ($reached === null ? $count + 1 : $count);
     });
 
     return $reached;
