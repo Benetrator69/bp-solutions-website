@@ -17,17 +17,21 @@ test('vier Projekte in fester Reihenfolge, je Farbe aus der Palette, Zeichen und
   assert.equal(PROJECTS[0].status, 'Erhältlich');
 });
 
-test('Randsymbole: Lebenslauf und Kontakt zielen auf Register-IDs, schlichte Version ist ein Link, Projekte öffnet das Fenster', () => {
-  assert.deepEqual(SIDE_ITEMS.map(s => s.name), ['Lebenslauf', 'Kontakt', 'Schlichte Version', 'Projekte']);
-  assert.equal(SIDE_ITEMS[0].thing, 'cv');
-  assert.equal(SIDE_ITEMS[1].thing, 'contact');
-  assert.equal(SIDE_ITEMS[2].link, 'simple');
-  assert.equal(SIDE_ITEMS[3].window, true);
+test('Randsymbole: Lebenslauf, Leseliste und Kontakt zielen auf Register-IDs, schlichte Version ist ein Link, Projekte öffnet das Fenster', () => {
+  assert.deepEqual(SIDE_ITEMS.map(s => s.name), ['Lebenslauf', 'Leseliste', 'Kontakt', 'Schlichte Version', 'Projekte']);
+  assert.deepEqual(SIDE_ITEMS.map(s => s.thing), ['cv', 'reading_list', 'contact', undefined, undefined]);
+  assert.equal(SIDE_ITEMS[3].link, 'simple');
+  assert.equal(SIDE_ITEMS[4].window, true);
 });
 
 test('Anordnung: Randsymbole liegen im Bild über der Leiste (Browserfenster: browser-logic.test.js)', () => {
   const screen = {x: 0, y: 0, w: LAYOUT.w, h: LAYOUT.h - LAYOUT.bar};
   for (const s of LAYOUT.side) assert.ok(inside(s, screen));
+  // Symbole überlappen nicht und haben Platz für zwei Zeilen Beschriftung (screen-desktop.js: erste Grundlinie icon + 30)
+  LAYOUT.side.forEach((s, i) => {
+    if (i) assert.ok(s.y >= LAYOUT.side[i - 1].y + LAYOUT.side[i - 1].h, `Symbol ${i} überlappt`);
+    assert.ok(s.icon + 30 + LAYOUT.type.side + 4 + 6 <= s.h, `Symbol ${i}: Beschriftung passt nicht`);
+  });
 });
 
 test('Uhr: Stunden und Minuten zweistellig; Minutenschlüssel ändert sich nur mit der Minute', () => {

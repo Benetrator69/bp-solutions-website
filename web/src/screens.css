@@ -85,8 +85,8 @@
 .lofi ul{list-style:none;margin:0;padding:0}
 .lofi-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lofi-side>li{position:absolute;display:flex;justify-content:center}
-.lofi-sym{display:flex;flex-direction:column;align-items:center;gap:calc(6 * var(--k));padding:calc(4 * var(--k));background:none;border:0;border-radius:calc(12 * var(--k));color:var(--cream);text-decoration:none;font:500 calc(25 * var(--k))/1.15 var(--sans);cursor:pointer;white-space:normal;text-align:center}
-.lofi-sym img{width:calc(76 * var(--k));height:auto}
+.lofi-sym{display:flex;flex-direction:column;align-items:center;gap:calc(2 * var(--k));padding:calc(4 * var(--k));background:none;border:0;border-radius:calc(12 * var(--k));color:var(--cream);text-decoration:none;font:500 calc(25 * var(--k))/1.15 var(--sans);cursor:pointer;white-space:normal;text-align:center}
+.lofi-sym img{width:calc(64 * var(--k));height:auto}
 .lofi-label{background:rgba(30,36,64,.78);border-radius:calc(14 * var(--k));padding:calc(3 * var(--k)) calc(9 * var(--k))}
 .lofi-sym:hover .lofi-label{background:rgba(30,36,64,.95)}
 .lofi-sym:focus-visible{outline:calc(3 * var(--k)) solid var(--cream);outline-offset:0}

@@ -16,6 +16,7 @@ export const PROJECTS = [
 // Symbole am linken Rand. thing = Register-ID aus interactives.js (Blick dorthin), link = Ziel aus site-config.js.
 export const SIDE_ITEMS = [
   {id: 'cv', name: 'Lebenslauf', kind: 'ordner', thing: 'cv'},
+  {id: 'reading', name: 'Leseliste', kind: 'ordner', thing: 'reading_list'},   // feste Kamera: im Raum nicht überall im Bild
   {id: 'contact', name: 'Kontakt', kind: 'notiz', thing: 'contact'},
   {id: 'simple', name: 'Schlichte Version', kind: 'blatt', link: 'simple'},
   {id: 'projects', name: 'Projekte', kind: 'ordner', window: true},   // Paket K: öffnet das Browserfenster wieder
@@ -25,7 +26,7 @@ export const SIDE_ITEMS = [
 const W = 1280, H = 720, BAR = 52;
 export const LAYOUT = {
   w: W, h: H, bar: BAR,
-  side: SIDE_ITEMS.map((s, i) => ({x: 20, y: 40 + i * 156, w: 136, h: 140, icon: 76})),
+  side: SIDE_ITEMS.map((s, i) => ({x: 20, y: 12 + i * 131, w: 136, h: 130, icon: 64})),
   type: {side: 25, clock: 30},
 };
 
