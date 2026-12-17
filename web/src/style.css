@@ -131,7 +131,11 @@ body.phone-layout .notice-actions .btn{min-height:44px;display:inline-flex;align
   #monitor-hud button,.nb-back,.nb-send,.rl-close,.egg-x,.egg-action,.lofi-x,.lofi-btn{min-height:44px;min-width:44px}
 }
 /* ---------- Hinweis und Steuerung ---------- */
+canvas{cursor:grab}
+body.dragging,body.dragging canvas{cursor:grabbing!important}
 /* Maus-Umschauen: kleines Fadenkreuz in der Mitte, größer, wenn es auf ein Ding zeigt */
+body.mouse-captured::after{content:'';position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px rgba(0,0,0,.55);pointer-events:none;z-index:6}
+body.mouse-captured.aim-hit::after{width:18px;height:18px;margin:-9px 0 0 -9px;background:transparent;border:2px solid var(--ink)}
 body:not(.intro-big) #instructions{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 body.hint-again:not(.intro-big) #instructions{opacity:1;visibility:visible;transition:opacity .6s}
 @media(prefers-reduced-motion:reduce){body:not(.intro-big) #instructions,body.hint-again:not(.intro-big) #instructions{transition:none}}

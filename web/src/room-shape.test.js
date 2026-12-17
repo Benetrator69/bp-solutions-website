@@ -12,9 +12,9 @@ test('Dateien: Rechteckraum lädt room_rect(_baked).glb und lightmap_rect_*', ()
   assert.equal(withVersion('a.json'), `a.json?v=${BAKE_VERSION}`);
 });
 
-// Feste Kamera (Benedikt 08.12.2026): „So soll die Startposition sein, aber ein wenig tiefer.“ Kein Umsehen, kein Gehen.
+// Feste Kamera (Benedikt 08.12.2026): „So soll die Startposition sein, aber ein wenig tiefer.“ Kein Gehen; die Maus schaut ganz herum.
 test('eine einzige feste Ansicht', () => {
-  assert.deepEqual(ROOM_VIEWS, {room: {position: [0, 1.44, -.32], target: [0, 1.29, -2.77], yawRange: 0}});
+  assert.deepEqual(ROOM_VIEWS, {room: {position: [0, 1.44, -.32], target: [0, 1.29, -2.77], yawRange: Infinity}});
 });
 
 test('index.html hat keine Ansichtsknöpfe und keinen Zurück-Knopf für den Standort', () => {

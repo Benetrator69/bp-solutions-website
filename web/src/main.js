@@ -61,7 +61,7 @@ async function start(loading){
   renderer.setPixelRatio(pixelRatioFor({devicePixelRatio,phone:capPixels()}));renderer.shadowMap.enabled=!baked;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   document.querySelector('#room').append(renderer.domElement);
-  renderer.domElement.setAttribute('aria-label','Arbeitszimmer, 3D-Ansicht. Dinge anklicken, mit dem Mausrad heranholen. Taste Fragezeichen zeigt die Steuerung. Dieselben Inhalte stehen in der schlichten Version ohne 3D.');
+  renderer.domElement.setAttribute('aria-label','Arbeitszimmer, 3D-Ansicht. Klicken und die Maus bewegen oder ziehen zum Umsehen, mit dem Mausrad heranholen, Dinge anklicken. Taste Fragezeichen zeigt die Steuerung. Dieselben Inhalte stehen in der schlichten Version ohne 3D.');
   renderer.domElement.tabIndex=0;renderer.domElement.id='room-canvas';
   const scene=new THREE.Scene();scene.background=new THREE.Color('#161d30');
   const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,260);

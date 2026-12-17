@@ -4,6 +4,7 @@ import {ROOM_VIEWS} from './room-shape.js';
 import {isPhoneLayout} from './render-policy.js';
 import {PHONE_SPOTS,phoneViews,stepSpot,spotForDesktopView} from './phone-views.js';
 import {zoneFor,classifyRelease} from './gestures.js';
+import {saneMovement} from './click-logic.js';
 import {keyAction} from './move-logic.js';
 
 // W8: Auf schmalen Touch-Bildschirmen (Hochformat) gilt eine Folge fester Plätze mit Wischen; sonst die Desktop-Standpunkte.
@@ -42,8 +43,8 @@ export function createNavigation(camera,canvas){
     document.body.classList.toggle('closeup',name!=='room');
   }
 
-  // Feste Kamera am Computer und Tablet (Benedikt 08.12.2026): dort wird nur herangeholt. Umsehen per Ziehen und Wischen
-  // gibt es allein im Handy-Layout mit seinen festen Plätzen.
+  // Feste Kamera (Benedikt 08.12.2026): kein Gehen, keine Höhe, keine Ansichtsknöpfe. Die Maus schaut weiter um: Ziehen oder
+  // Klick ins Leere (Zeigersperre, Bewegung dreht den Blick, nächster Klick oder Esc gibt frei). Finger: nur im Handy-Layout.
   const fingers=new Map();let drag=null,spread=null;
   const distance=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
   let swipe=null;   // Wischen im unteren Drittel (nur Handy-Layout): {id,x,y,t}
@@ -53,8 +54,10 @@ export function createNavigation(camera,canvas){
       if(fingers.size===2){spread=distance();drag=null;swipe=null;return;}
       if(phone&&!previous&&zoneFor(event.clientY,innerHeight)==='swipe'){swipe={id:event.pointerId,x:event.clientX,y:event.clientY,t:performance.now()};return;}
     }
-    if(!phone||(event.pointerType==='mouse'&&event.button!==0))return;
+    const mouse=event.pointerType==='mouse';
+    if(!(phone||mouse)||(mouse&&event.button!==0))return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    document.body.classList.add('dragging');
     try{canvas.setPointerCapture(event.pointerId);}catch{/* Zeiger schon weg: Ziehen funktioniert trotzdem, solange er über der Fläche bleibt */}
   });
   canvas.addEventListener('pointermove',event=>{
@@ -66,9 +69,20 @@ export function createNavigation(camera,canvas){
     goal=applyDrag(goal,(event.clientX-drag.x)*DRAG_DIRECTION,(event.clientY-drag.y)*DRAG_DIRECTION,SENSITIVITY*zoom,limits);
     drag.x=event.clientX;drag.y=event.clientY;
   });
+  // Maus-Umschauen wie im Spiel (07.12.2026): Zeigersperre nur mit Maus; Bewegung dreht den Blick, ein weiterer Klick oder Esc gibt frei.
+  const fine=matchMedia('(pointer: fine)');
+  const captured=()=>document.pointerLockElement===canvas;
+  const canCapture=()=>fine.matches&&!previous&&!captured()&&Boolean(canvas.requestPointerLock);
+  const capture=()=>{if(canCapture())Promise.resolve(canvas.requestPointerLock()).catch(()=>{});};   // Browser sperrt kurz nach Esc: dann einfach nochmal klicken
+  const release=()=>{if(captured())document.exitPointerLock();};
+  document.addEventListener('mousemove',event=>{
+    if(!captured()||previous||!saneMovement(event.movementX,event.movementY))return;
+    goal=applyDrag(goal,event.movementX*DRAG_DIRECTION,event.movementY*DRAG_DIRECTION,SENSITIVITY*zoom,limits);
+  });
+  document.addEventListener('pointerlockchange',()=>document.body.classList.toggle('mouse-captured',captured()));
   const endDrag=event=>{
     fingers.delete(event.pointerId);
-    if(drag&&event.pointerId===drag.id)drag=null;
+    if(drag&&event.pointerId===drag.id){drag=null;document.body.classList.remove('dragging');}
     if(swipe&&event.pointerId===swipe.id){
       const result=event.type==='pointerup'?classifyRelease({dx:event.clientX-swipe.x,dy:event.clientY-swipe.y,dt:performance.now()-swipe.t}):null;
       swipe=null;if(result)update.stepSpot(result==='next'?1:-1);
@@ -152,6 +166,7 @@ export function createNavigation(camera,canvas){
     select(PHONE_SPOTS[stepSpot(Math.max(0,PHONE_SPOTS.findIndex(s=>s.id===currentView)),dir)].id);
   };
   update.selectSpot=name=>{if(phone&&!previous)select(name);};
+  update.capture=capture;update.canCapture=canCapture;update.release=release;
   Object.defineProperty(update,'isPhone',{get:()=>phone});
   Object.defineProperty(update,'view',{get:()=>currentView});
   update.restore=()=>{
