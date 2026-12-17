@@ -5,7 +5,8 @@ import {isPhoneLayout} from './render-policy.js';
 import {PHONE_SPOTS,phoneViews,stepSpot,spotForDesktopView} from './phone-views.js';
 import {zoneFor,classifyRelease} from './gestures.js';
 import {saneMovement} from './click-logic.js';
-import {keyAction} from './move-logic.js';
+import {keyAction,heldWalk,KEY_WALK_STEP} from './move-logic.js';
+import {moveWithStop} from './collision.js';
 
 // W8: Auf schmalen Touch-Bildschirmen (Hochformat) gilt eine Folge fester Plätze mit Wischen; sonst die Desktop-Standpunkte.
 const coarse=matchMedia('(pointer: coarse)');
@@ -22,7 +23,8 @@ export function createNavigation(camera,canvas){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const position=new THREE.Vector3(),goalPosition=new THREE.Vector3();
   let look={yaw:0,pitch:0},goal={yaw:0,pitch:0},limits=null;
-  let zoom=1,goalZoom=1,travelling=false,previous=null,yawRange=1.25;
+  let zoom=1,goalZoom=1,travelling=false,previous=null,yawRange=1.25,obstacles=null,lastFrame=performance.now();
+  const held=new Map();
   function travel(to,target,nextLimits,instant){
     goalPosition.copy(to);
     goal=lookFromTarget(to.toArray(),target.toArray());
@@ -105,17 +107,27 @@ export function createNavigation(camera,canvas){
   document.addEventListener('pointercancel',()=>{overlaySwipe=null;},true);
   canvas.addEventListener('pointercancel',endDrag);
 
-  // Tastatur (move-logic.js: keyAction): + und − holen heran, 0 setzt zurück. Nur, wenn der Fokus nicht in einem Eingabefeld,
-  // iframe oder einer Nahansicht/Karte liegt. Die Hilfe (? und H) übernimmt controls-ui.js.
+  // Tastatur (move-logic.js: keyAction): ↑/↓ bzw. W/S gehen vor und zurück (hält vor Möbeln an, collision.js), + und − holen heran,
+  // 0 setzt zurück. Nur, wenn der Fokus nicht in einem Eingabefeld, iframe oder einer Nahansicht/Karte liegt. Hilfe: controls-ui.js.
   const busy=()=>Boolean(previous||document.activeElement?.closest?.('input,textarea,select,iframe,[contenteditable=true],#screen-dialog,#egg-card,#controls-card,#intro-card,[role=tablist]'));
+  function walkBy(forward){
+    if(previous)return;
+    const to={x:goalPosition.x-Math.sin(goal.yaw)*forward,z:goalPosition.z-Math.cos(goal.yaw)*forward};
+    if(obstacles){const p=moveWithStop({x:goalPosition.x,z:goalPosition.z},to,obstacles.rects,obstacles.bounds);goalPosition.x=p.x;goalPosition.z=p.z;return;}
+    goalPosition.x=to.x;goalPosition.z=to.z;
+  }
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented)return;
     const action=keyAction({key:event.key,inField:busy(),ctrlKey:event.ctrlKey,metaKey:event.metaKey,altKey:event.altKey});
     if(!action||action.help)return;
+    if(/^Arrow/.test(event.key)&&document.activeElement?.closest?.('#spots'))return;   // nur die Platzleiste (Handy) nutzt Pfeile selbst
     event.preventDefault();
-    if(action.zoom)goalZoom=applyZoom(goalZoom,action.zoom*ZOOM_KEY_STEP);
+    if(action.walk){if(!event.repeat){walkBy(action.walk*KEY_WALK_STEP);held.set(event.key.toLowerCase(),{walk:action.walk,since:performance.now()});}}
+    else if(action.zoom)goalZoom=applyZoom(goalZoom,action.zoom*ZOOM_KEY_STEP);
     else if(action.reset)select(currentView);
   });
+  document.addEventListener('keyup',event=>held.delete(event.key.toLowerCase()));
+  window.addEventListener('blur',()=>held.clear());document.addEventListener('visibilitychange',()=>held.clear());document.addEventListener('focusin',()=>held.clear());
 
   // Mausrad und Trackpad holen heran.
   canvas.addEventListener('wheel',event=>{
@@ -136,6 +148,9 @@ export function createNavigation(camera,canvas){
   });
 
   const update=()=>{
+    const nowMs=performance.now(),frameDt=Math.min(50,nowMs-lastFrame);lastFrame=nowMs;
+    if(held.size&&busy())held.clear();   // Fokus in Feld/Nahansicht: keyup kann fehlen
+    for(const h of held.values()){const m=heldWalk(nowMs-h.since,frameDt);if(m)walkBy(h.walk*m);}
     const factor=reduce.matches?1:(travelling?TRAVEL:FOLLOW);
     position.lerp(goalPosition,factor);
     look={yaw:approach(look.yaw,goal.yaw,factor),pitch:approach(look.pitch,goal.pitch,factor)};
@@ -166,6 +181,7 @@ export function createNavigation(camera,canvas){
     select(PHONE_SPOTS[stepSpot(Math.max(0,PHONE_SPOTS.findIndex(s=>s.id===currentView)),dir)].id);
   };
   update.selectSpot=name=>{if(phone&&!previous)select(name);};
+  update.setObstacles=value=>{obstacles=value;};
   update.capture=capture;update.canCapture=canCapture;update.release=release;
   Object.defineProperty(update,'isPhone',{get:()=>phone});
   Object.defineProperty(update,'view',{get:()=>currentView});
