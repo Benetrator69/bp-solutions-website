@@ -18,7 +18,7 @@ $nachher = struktur(schlicht_seite_anfang($t['seitentitel'], $t['beschreibung'],
 foreach (STRUKTUR_TEILE as $teil) {
     pruefe("gleich wie vorher: $teil", $vorher[$teil] === $nachher[$teil], (string) json_encode([$vorher[$teil], $nachher[$teil]], JSON_UNESCAPED_UNICODE));
 }
-pruefe('Status der Karten = Vorgaben der Projektseiten', array_column($karten, 'status') === ['Erhältlich', 'iOS-App in Entwicklung (TestFlight)', 'Im Einsatz', 'Eigenbau']);
+pruefe('Status der Karten = Vorgaben der Projektseiten', array_column($karten, 'status') === ['Erhältlich', 'iPhone-App in Entwicklung (TestFlight)', 'Im Einsatz', 'Eigenbau']);
 
 $boese = $t;
 $boese['einleitung'] = '<script>alert(1)</script>';

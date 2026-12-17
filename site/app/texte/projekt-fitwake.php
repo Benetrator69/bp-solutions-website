@@ -10,7 +10,7 @@ return texte_projekt('fitwake', 'FitWake', [
     'seitentitel' => 'FitWake · Projekte · Benedikt Pirker',
     'beschreibung' => 'FitWake: iPhone-App, die Training, Routinen und Tagesstart verbindet.',
     'art' => 'iPhone-App',
-    'status' => 'iOS-App in Entwicklung (TestFlight)',
+    'status' => 'iPhone-App in Entwicklung (TestFlight)',
     'einleitung' => 'FitWake ist eine iPhone-App für Bewegung, Ernährung, Schlaf und Stimmung. Sie verbindet Training, Routinen und Tagesstart an einer Stelle.',
     'kann' => [
         'Ein Dashboard zeigt Schlafenszeit, Schritte, Kalorien, Stimmung und Training des Tages.',
@@ -20,7 +20,7 @@ return texte_projekt('fitwake', 'FitWake', [
         'Stimmung und Journal mit Verlauf.',
     ],
     'entstanden' => 'Auch FitWake setze ich mit KI-Agenten um. Vor größeren Änderungen schreibe ich ein Konzept und entscheide zwischen Varianten, zum Beispiel bei der Neugestaltung mit einer eigenen Farbe für jeden Lebensbereich. Vor einer Veröffentlichung prüfe ich die App auf Datenschutz und die Vorgaben des App Store; dazu gehören mehrere hundert automatische Tests.',
-    'stand' => 'FitWake ist eine iOS-App in Entwicklung und wird derzeit über TestFlight getestet. Eine Demo im Browser gibt es nicht.',
+    'stand' => 'FitWake ist eine iPhone-App in Entwicklung und wird derzeit über TestFlight getestet. Eine Demo im Browser gibt es nicht.',
     'merkmale' => 'Training, Routine',
     'demo_hinweis' => null,
     'bild_hinweis' => 'Aufnahmen aus dem iPhone-Simulator mit Beispieldaten.',

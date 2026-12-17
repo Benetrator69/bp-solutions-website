@@ -12,7 +12,7 @@ return [
         'seitentitel' => texte_feld('Suchmaschine und Browser-Tab', 'Seitentitel (Browser-Tab)', 'Projekte · Benedikt Pirker', 70),
         'beschreibung' => texte_feld('Suchmaschine und Browser-Tab', 'Beschreibung für Suchmaschinen', 'Projekte von Benedikt Pirker: Marie, FitWake, Stundenaufzeichnung und LernApp. Eigene Apps, umgesetzt mit KI-Agenten.', 160),
         'titel' => texte_feld('Seitenkopf', 'Überschrift', 'Projekte', 60),
-        'einleitung' => texte_feld('Seitenkopf', 'Einleitung', 'Eigene Projekte, die ich selbst nutze, einige davon täglich. Umgesetzt mit KI-Agenten, geprüft von mir.', 300),
+        'einleitung' => texte_feld('Seitenkopf', 'Einleitung', 'Eigene Projekte, die ich selbst nutze, einige davon täglich. Ich setze sie mit KI-Agenten um und prüfe sie selbst.', 300),
         'karten_weiter' => texte_feld('Karten', 'Hinweis unten auf jeder Karte', 'Zur Projektseite', 40),
     ],
 ];

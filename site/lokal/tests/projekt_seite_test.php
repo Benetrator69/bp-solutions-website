@@ -28,7 +28,7 @@ foreach (PROJEKT_SLUGS as $slug) {
     pruefe("$slug: genau eine h1, jedes Bild mit Alt-Text ab 20 Zeichen", substr_count($html, '<h1') === 1 && preg_match_all('/<img [^>]*alt="[^"]{20,}"/', $html) === count(projekte_fest()[$slug]['bilder']));
     pruefe("$slug: keine veralteten Aussagen", !preg_match('/Quellcode ist privat|Repositories sind privat|prüfen|Beta|FitWake Plus|595/', $html));
 }
-pruefe('FitWake: kein Demo-Kasten, Status TestFlight', !preg_match('/Demo öffnen|mockup|\/demos\//i', $seiten['fitwake']) && str_contains($seiten['fitwake'], 'iOS-App in Entwicklung (TestFlight)'));
+pruefe('FitWake: kein Demo-Kasten, Status TestFlight', !preg_match('/Demo öffnen|mockup|\/demos\//i', $seiten['fitwake']) && str_contains($seiten['fitwake'], 'iPhone-App in Entwicklung (TestFlight)'));
 pruefe('Marie: Demo-Knopf', str_contains($seiten['marie'], '<a class="knopf knopf-voll" href="/demos/marie/">Demo öffnen</a>'));
 pruefe('Marie: Stand-Text', str_contains($seiten['marie'], 'Marie ist erhältlich.'));
 pruefe('FitWake: Hinweis auf automatische Tests', str_contains($seiten['fitwake'], 'mehrere hundert automatische Tests'));
