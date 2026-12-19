@@ -27,7 +27,7 @@ import {SIMPLE_VERSION_URL} from './site-config.js';
 import {createLoadingScreen,watchFirstInteraction} from './loading-screen.js';
 import {createWindowGlass} from './window-glass.js';
 import {createDisplayGlass} from './display-glass.js';
-import {decideDevice,collectSignals,schwachParam,phoneRedirect,phoneSignals} from './device-check.js';
+import {decideDevice,collectSignals,schwachParam,phoneRedirect,phoneSignals,withPhoneHint} from './device-check.js';
 import {pixelRatioFor,roomCovered,smallTouch} from './render-policy.js';
 import {createSpots} from './spots-ui.js';
 import {obstaclesFromModel} from './obstacles-runtime.js';
@@ -52,9 +52,8 @@ const capPixels=()=>smallTouch({width:innerWidth,height:innerHeight,coarse:coars
 async function start(loading){
   watchFirstInteraction();seitenwechselEinrichten(SIMPLE_VERSION_URL);
   // W8: schwache Geräte bekommen die schlichte Version zuerst angeboten, bevor irgendeine große Datei geladen wird.
-  // Am Handy sieht der Raum nicht gut aus: direkt (mit Blende) zur schlichten Version, bevor große Dateien laden.
-  if(phoneRedirect(phoneSignals(),location.search)){wechsleZu(SIMPLE_VERSION_URL);return new Promise(()=>{});}
-  const decision=decideDevice(collectSignals(),schwachParam(location.search));
+  // Am Handy: Auswahlkarte („am Laptop besser“) statt direkter Umleitung, bevor große Dateien laden.
+  const decision=withPhoneHint(decideDevice(collectSignals(),schwachParam(location.search)),phoneRedirect(phoneSignals(),location.search));
   if(import.meta.env.DEV)console.info('device',decision);
   if(decision.offer){const choice=await loading.offer(decision.reasons);if(choice==='simple'){wechsleZu(SIMPLE_VERSION_URL);return new Promise(()=>{});}}
   const baked=bakedLightRequested();

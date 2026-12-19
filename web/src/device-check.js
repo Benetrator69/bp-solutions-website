@@ -41,9 +41,12 @@ const WHY = {
   kerne: 'Dieses Gerät hat wenig Rechenleistung.',
   software: 'Die Grafik läuft ohne Beschleunigung.',
   textur: 'Die Grafik dieses Geräts ist schwach.',
+  handy: 'Der Raum ist für den Laptop gemacht und am Handy langsamer.',
 };
 export const offerText = reasons => `${[...new Set(reasons.map(r => WHY[r]).filter(Boolean))].join(' ')} Die schlichte Version lädt schneller und kommt mit weniger Leistung aus. Der 3D-Raum ist mehrere Megabyte groß.`.trim();
 
+// Handy: nicht mehr umleiten, sondern die Auswahlkarte zeigen (Wunsch vom 19.12.2026: „am Laptop besser“, aber ansehbar).
+export const withPhoneHint = (decision, phone) => phone ? {offer: true, reasons: ['handy', ...decision.reasons]} : decision;
 // Handy = grobe Zeigereingabe (Finger) und kürzere Bildschirmseite unter 600 CSS-Pixel. Tablets (iPad ab 768) und
 // PCs (auch in kleinen Fenstern) laden den Raum. Wunsch des Nutzers (24.11.2026): am Handy direkt zur schlichten Version.
 export const PHONE_MAX_SHORT_SIDE = 600;

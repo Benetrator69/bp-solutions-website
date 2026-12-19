@@ -81,3 +81,14 @@ test('Weiterleitung am Handy, außer mit ?schwach=nein (zum Testen oder wer den 
   assert.equal(phoneRedirect(handy, '?schwach=nein'), false);
   assert.equal(phoneRedirect({coarse: false, screenW: 1440, screenH: 900}, ''), false);
 });
+
+// Wunsch des Nutzers (19.12.2026): Am Handy nicht mehr direkt umleiten, sondern wählen lassen („Am Laptop besser“).
+import {withPhoneHint, offerText as offerTextHandy} from './device-check.js';
+test('Handy: Auswahlkarte mit Hinweis „Laptop“, andere Gründe bleiben erhalten', () => {
+  assert.deepEqual(withPhoneHint({offer: false, reasons: []}, true), {offer: true, reasons: ['handy']});
+  assert.deepEqual(withPhoneHint({offer: true, reasons: ['speicher']}, true), {offer: true, reasons: ['handy', 'speicher']});
+  const kein = {offer: false, reasons: []};
+  assert.equal(withPhoneHint(kein, false), kein);
+  assert.match(offerTextHandy(['handy']), /Laptop/);
+  assert.match(offerTextHandy(['handy']), /schlichte Version/);
+});
