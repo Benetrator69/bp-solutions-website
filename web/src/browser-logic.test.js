@@ -12,8 +12,8 @@ const DEMOS = {
 };
 
 test('W13: drei Tabs für die Web-Apps; FitWake (nur iPhone-App) nicht im Browser', () => {
-  assert.deepEqual(BROWSER_TABS.map(t => t.id), ['beats', 'posts', 'marie', 'stunden', 'lernapp']);
-  assert.deepEqual(BROWSER_TABS.map(t => t.name), ['LoFi', 'Beiträge', 'Marie', 'Stundenaufzeichnung', 'LernApp']);
+  assert.deepEqual(BROWSER_TABS.map(t => t.id), ['posts', 'beats', 'marie', 'stunden', 'lernapp']);
+  assert.deepEqual(BROWSER_TABS.map(t => t.name), ['Beiträge', 'LoFi', 'Marie', 'Stundenaufzeichnung', 'LernApp']);
   assert.ok(!BROWSER_TABS.some(t => t.id === 'fitwake'));
   assert.ok(PROJECTS.some(p => p.id === 'fitwake'), 'FitWake bleibt ein Projekt (Handy)');
   for (const t of BROWSER_TABS.slice(2)) assert.equal(t.summary, appSummary(PROJECTS.find(p => p.id === t.id)));
@@ -65,7 +65,7 @@ test('Einpassen: Seite in Desktopbreite, per Skalierung in die Fläche; nie verg
 
 test('Zustand: Marie aktiv; Wählen merkt sich den Tab (nur im Speicher); unbekannte IDs ändern nichts', () => {
   const s = initialBrowser();
-  assert.equal(s.active, 'beats');
+  assert.equal(s.active, 'posts');
   assert.equal(browserStep(s, {type: 'select', id: 'lernapp'}).active, 'lernapp');
   assert.equal(browserStep(s, {type: 'select', id: 'gibtsnicht'}), s);
   assert.equal(browserStep(s, {type: 'select', id: 'fitwake'}), s, 'kein Tab für FitWake');
@@ -87,13 +87,13 @@ test('Anordnung: Browserfenster maximiert über der Leiste, Tabs und Inhalt im F
 
 test('Paket K: Fenster startet offen; × schließt; Projekt oder Tab öffnet wieder maximiert', () => {
   let s = initialBrowser();
-  assert.deepEqual(s, {active: 'beats', open: true});
+  assert.deepEqual(s, {active: 'posts', open: true});
   s = browserStep(s, {type: 'close'});
   assert.equal(s.open, false);
   assert.equal(browserStep(s, {type: 'close'}), s, 'zweites × ändert nichts');
-  assert.deepEqual(browserStep(s, {type: 'open'}), {active: 'beats', open: true});
+  assert.deepEqual(browserStep(s, {type: 'open'}), {active: 'posts', open: true});
   assert.deepEqual(browserStep(s, {type: 'select', id: 'lernapp'}), {active: 'lernapp', open: true});
-  assert.equal(browserStep(s, {type: 'select', id: 'beats'}).open, true, 'gleicher Tab öffnet auch');
+  assert.equal(browserStep(s, {type: 'select', id: 'posts'}).open, true, 'gleicher Tab öffnet auch');
   const offen = initialBrowser();
   assert.equal(browserStep(offen, {type: 'open'}), offen);
 });

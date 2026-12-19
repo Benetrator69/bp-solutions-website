@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parsePosts, fetchPosts} from './posts-client.js';
+import {parsePosts, fetchPosts, featureFirst} from './posts-client.js';
 
 const base = 'https://www.bp-solutions.at/';
 const post = (extra = {}) => ({title: 'How I made this', slug: 'how', kind: 'artikel', published_on: '2026-12-08', preview: 'Kurz.', source: '', url: '/blog/how/', ...extra});
@@ -31,4 +31,12 @@ test('Abruf: ohne Cookies und Referrer, fremde Herkunft nie', async () => {
   assert.equal(seen.opt.referrerPolicy, 'no-referrer');
   assert.deepEqual(await fetchPosts({endpoint: 'https://example.com/p', base, fetchFn}), {ok: false, reason: 'herkunft'});
   assert.equal((await fetchPosts({endpoint: 'api/public/posts/', base, fetchFn: async () => ({ok: false})})).ok, false);
+});
+
+test('„How I made this“ steht vorn und ist ausgewählt, der Rest behält die Reihenfolge', () => {
+  const items = [{title: 'Neu'}, {title: 'Alt'}, {title: 'How I made this'}];
+  const r = featureFirst(items);
+  assert.deepEqual(r.map(i => i.title), ['How I made this', 'Neu', 'Alt']);
+  assert.deepEqual(r.map(i => !!i.selected), [true, false, false]);
+  assert.deepEqual(featureFirst([{title: 'A'}]).map(i => !!i.selected), [false]);
 });

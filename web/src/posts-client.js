@@ -29,3 +29,7 @@ export async function fetchPosts({endpoint, base, fetchFn = globalThis.fetch, ti
     return parsePosts(await response.json(), base);
   } catch { return {ok: false, reason: 'netz'}; }
 }
+
+// „How I made this“ steht vorn und ist ausgewählt (hervorgehoben); alle anderen behalten ihre Reihenfolge.
+const FEATURED = /^how i made this/i;
+export const featureFirst = items => [...items.filter(i => FEATURED.test(i.title)).map(i => ({...i, selected: true})), ...items.filter(i => !FEATURED.test(i.title))];

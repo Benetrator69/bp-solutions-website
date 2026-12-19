@@ -275,6 +275,7 @@ body.monitor-focused:has(#screen-dialog[data-screen=phone]:not([hidden]) .phone.
 .lofi-posts ul{list-style:none;margin:0 auto;padding:0;max-width:46em;display:grid;gap:.6em}
 .lofi-posts li a{display:grid;gap:.2em;padding:.8em 1em;background:var(--paper);border-radius:.6em;color:inherit;text-decoration:none}
 .lofi-posts li a:hover{background:#fff}
+.lofi-posts li a.selected{background:#fff;box-shadow:inset 4px 0 0 #F5C542,0 0 0 2px #F5C542}
 .lofi-posts strong{font:400 1.35em/1.25 'Fraunces',Georgia,serif}
 .lofi-posts small{color:#6B5A4B}
 .lofi-posts>a{color:#5A3A22}

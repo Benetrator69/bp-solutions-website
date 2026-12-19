@@ -7,7 +7,7 @@ import {BEATS_TAB, POSTS_TAB, BROWSER_TABS, BROWSER_LAYOUT, initialBrowser, brow
 import {PHONE_APPS, demoTarget, demoNote} from './phone-logic.js';
 import {checkDemo, demoFrame, onFrameEscape, unloadFrame, LOAD_MS} from './demo-frame.js';
 import {APP_ICONS, APP_DEMOS, DEMO_ORIGINS, SIMPLE_VERSION_URL, POSTS_ENDPOINT} from './site-config.js';
-import {fetchPosts} from './posts-client.js';
+import {fetchPosts, featureFirst} from './posts-client.js';
 import {roundRect, drawAppIcon, drawSideIcon, iconImage} from './icons.js';
 import {drawBeats, drawBeatsWave, drawBeatsIcon, createBeatsPanel, wavePoints} from './beats-view.js';
 
@@ -350,11 +350,11 @@ export function createDesktopScreen({now = () => new Date(), openApp = () => {},
       return;
     }
     if (!result.items.length) { panel.replaceChildren(box(status('Noch keine Beiträge.'))); return; }
-    const entry = i => el('li', {}, link(i.url, {},
+    const entry = i => el('li', {}, link(i.url, i.selected ? {className: 'selected', 'aria-current': 'true'} : {},
       el('strong', {textContent: i.title}),
       el('small', {textContent: [i.date, i.source].filter(Boolean).join(' · ')}),
       ...(i.preview ? [el('span', {textContent: i.preview})] : [])));
-    panel.replaceChildren(box(el('ul', {}, ...result.items.map(entry))));
+    panel.replaceChildren(box(el('ul', {}, ...featureFirst(result.items).map(entry))));
   }
 
   async function load(id) {

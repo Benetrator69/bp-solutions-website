@@ -6,11 +6,11 @@ import {PROJECTS, LAYOUT} from './desktop-logic.js';
 export const appSummary = project => project.info.split(/(?<=\.)\s+/).filter(Boolean).slice(0, 2).join(' ');
 // W13: Nur Web-Apps bekommen einen Tab. FitWake ist eine reine iPhone-App und bleibt im Handy-Simulator.
 export const BROWSER_APPS = ['marie', 'stunden', 'lernapp'];
-// Teil B: Tab „LoFi“ (eigene Beats) vor den Web-Apps; er ist kein Projekt (PROJECTS und Handy unverändert).
+// Teil B: Tab „LoFi“ (eigene Beats) vor den Web-Apps, hinter „Beiträge“ (der erste Tab); er ist kein Projekt (PROJECTS und Handy unverändert).
 export const BEATS_TAB = {id: 'beats', name: 'LoFi', summary: 'Eigene LoFi-Beats als Schleife.'};
 // Teil E: Tab „Beiträge“ (Blog der schlichten Version), auch kein Projekt.
 export const POSTS_TAB = {id: 'posts', name: 'Beiträge', summary: 'Alle Beiträge aus dem Blog.'};
-export const BROWSER_TABS = [BEATS_TAB, POSTS_TAB, ...PROJECTS.filter(p => BROWSER_APPS.includes(p.id)).map(p => ({id: p.id, name: p.name, summary: appSummary(p)}))];
+export const BROWSER_TABS = [POSTS_TAB, BEATS_TAB, ...PROJECTS.filter(p => BROWSER_APPS.includes(p.id)).map(p => ({id: p.id, name: p.name, summary: appSummary(p)}))];
 const IDS = new Set(BROWSER_TABS.map(t => t.id));
 
 // Aktiver Tab und ob das Fenster offen ist, nur im Speicher der Sitzung (kein localStorage). Paket K: startet offen (maximiert).
