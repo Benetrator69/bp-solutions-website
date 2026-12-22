@@ -85,17 +85,16 @@ test('Anordnung: Browserfenster maximiert über der Leiste, Tabs und Inhalt im F
   assert.ok(B.address.y >= B.tabs[0].y + B.tabs[0].h && B.content.y >= B.address.y + B.address.h);
 });
 
-test('Paket K: Fenster startet offen; × schließt; Projekt oder Tab öffnet wieder maximiert', () => {
-  let s = initialBrowser();
-  assert.deepEqual(s, {active: 'posts', open: true});
-  s = browserStep(s, {type: 'close'});
-  assert.equal(s.open, false);
-  assert.equal(browserStep(s, {type: 'close'}), s, 'zweites × ändert nichts');
+test('Paket K: Fenster startet geschlossen (Desktop-Symbole sichtbar); Projekt oder Tab öffnet es maximiert; × schließt', () => {
+  const s = initialBrowser();
+  assert.deepEqual(s, {active: 'posts', open: false});
+  assert.equal(browserStep(s, {type: 'close'}), s, '× ändert bei geschlossenem Fenster nichts');
   assert.deepEqual(browserStep(s, {type: 'open'}), {active: 'posts', open: true});
   assert.deepEqual(browserStep(s, {type: 'select', id: 'lernapp'}), {active: 'lernapp', open: true});
   assert.equal(browserStep(s, {type: 'select', id: 'posts'}).open, true, 'gleicher Tab öffnet auch');
-  const offen = initialBrowser();
+  const offen = browserStep(s, {type: 'open'});
   assert.equal(browserStep(offen, {type: 'open'}), offen);
+  assert.equal(browserStep(offen, {type: 'close'}).open, false);
 });
 
 test('Teil B: „Projekte“ öffnet mit Marie, wenn LoFi aktiv ist; sonst den letzten App-Tab', () => {

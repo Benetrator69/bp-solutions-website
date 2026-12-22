@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {zoneFor, classifyRelease, SWIPE_ZONE_FROM, MIN_DX, DOMINANCE} from './gestures.js';
+import {zoneFor, classifyRelease, startsDrag, SWIPE_ZONE_FROM, MIN_DX, DOMINANCE} from './gestures.js';
 
 test('Zonen: unteres Drittel wischt, oben bleibt Umsehen', () => {
   assert.equal(SWIPE_ZONE_FROM, 2 / 3);
@@ -40,4 +40,12 @@ test('D: senkrechtes Wischen im unteren Drittel wechselt den Platz', () => {
   assert.equal(classifyRelease({dx: 40, dy: -50, dt: 150}), null, 'schräg');
   assert.equal(classifyRelease({dx: 0, dy: -30, dt: 150}), null, 'zu kurz');
   assert.equal(classifyRelease({dx: -80, dy: 0, dt: 150}), 'next', 'waagrecht unverändert');
+});
+
+// Finger und Stift ziehen auf jedem Gerät (iPad, Handy); die Maus nur mit der linken Taste (rechte Taste: Kontextmenü).
+test('startsDrag: Touch und Stift immer, Maus nur links', () => {
+  assert.equal(startsDrag({pointerType: 'touch', button: 0}), true);
+  assert.equal(startsDrag({pointerType: 'pen', button: 0}), true);
+  assert.equal(startsDrag({pointerType: 'mouse', button: 0}), true);
+  assert.equal(startsDrag({pointerType: 'mouse', button: 2}), false);
 });

@@ -14,7 +14,7 @@ export const BROWSER_TABS = [POSTS_TAB, BEATS_TAB, ...PROJECTS.filter(p => BROWS
 const IDS = new Set(BROWSER_TABS.map(t => t.id));
 
 // Aktiver Tab und ob das Fenster offen ist, nur im Speicher der Sitzung (kein localStorage). Paket K: startet offen (maximiert).
-export const initialBrowser = () => ({active: BROWSER_TABS[0].id, open: true});
+export const initialBrowser = () => ({active: BROWSER_TABS[0].id, open: false});   // Raum: Desktop-Symbole sichtbar; enter() öffnet das Fenster
 export function browserStep(state, action) {
   if (action.type === 'select' && IDS.has(action.id)) return state.active === action.id && state.open ? state : {...state, active: action.id, open: true};
   if (action.type === 'close') return state.open ? {...state, open: false} : state;

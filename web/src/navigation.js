@@ -3,7 +3,7 @@ import {lookFromTarget,applyDrag,approach,limitsAround,applyZoom,nearestAngle,sh
 import {ROOM_VIEWS} from './room-shape.js';
 import {isPhoneLayout} from './render-policy.js';
 import {PHONE_SPOTS,phoneViews,stepSpot,spotForDesktopView} from './phone-views.js';
-import {zoneFor,classifyRelease} from './gestures.js';
+import {zoneFor,classifyRelease,startsDrag} from './gestures.js';
 import {saneMovement} from './click-logic.js';
 import {keyAction,heldWalk,KEY_WALK_STEP} from './move-logic.js';
 import {moveWithStop} from './collision.js';
@@ -56,8 +56,7 @@ export function createNavigation(camera,canvas){
       if(fingers.size===2){spread=distance();drag=null;swipe=null;return;}
       if(phone&&!previous&&zoneFor(event.clientY,innerHeight)==='swipe'){swipe={id:event.pointerId,x:event.clientX,y:event.clientY,t:performance.now()};return;}
     }
-    const mouse=event.pointerType==='mouse';
-    if(!(phone||mouse)||(mouse&&event.button!==0))return;
+    if(!startsDrag(event))return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY};
     document.body.classList.add('dragging');
     try{canvas.setPointerCapture(event.pointerId);}catch{/* Zeiger schon weg: Ziehen funktioniert trotzdem, solange er über der Fläche bleibt */}

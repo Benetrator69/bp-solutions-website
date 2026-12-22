@@ -19,3 +19,6 @@ export function classifyRelease({dx, dy, dt}) {
   const r = pick(dx, dy) || pick(dy, dx);
   return r === 1 ? 'next' : r === -1 ? 'prev' : null;
 }
+
+// Finger und Stift ziehen den Blick auf jedem Gerät (auch am iPad); die Maus nur mit der linken Taste.
+export const startsDrag = ({pointerType, button}) => pointerType !== 'mouse' || button === 0;
